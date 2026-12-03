@@ -236,7 +236,7 @@ spec:
               mountPath: /shared
       containers:
         - name: seafile
-          image: seafileltd/seafile-mc:13.0.30@sha256:92df4680b5cbf2cdb0c7257942a9bea42b1c297aad9eab6bbd017e53f1ccfc2f
+          image: seafileltd/seafile-mc:13.0.31@sha256:7de1549a55859416c8dd6b10922d1bf15f9a3c40844407ffa503eea16d45dd7c
           env:
             - name: SEAFILE_MYSQL_DB_HOST
               value: mariadb
