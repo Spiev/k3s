@@ -94,7 +94,7 @@ Or via cron after a scheduled `git pull`:
 
 The repo is public. This script scans **added** lines of a unified diff (not the whole tree) for the mistakes that actually leak here: Fritzbox LAN host IPs in dashboards, real service hosts/emails instead of `example.com`, plaintext `kind: Secret`, unencrypted `*.sops.yaml` values, credential filenames, gitignored ingress files, and a few high-confidence token prefixes.
 
-False-positive-averse: CIDRs, `192.168.178.1`, `YOUR_*` placeholders, `*.example` templates, Flux `substituteFrom: kind: Secret`, and encrypted SOPS files are allowed.
+False-positive-averse: CIDRs, `192.168.178.1`, `YOUR_*` placeholders, `*.example` templates, Flux `substituteFrom: kind: Secret`, encrypted SOPS files, SOPS metadata (`name`/`namespace`/`labels`), `*.fritz.box`, in-cluster DNS (`*.svc.cluster.local`), and `kind: Secret` in `docs/` are allowed.
 
 ```bash
 # After cloning the workstation (or any) checkout, once:

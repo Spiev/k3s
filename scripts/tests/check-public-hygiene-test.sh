@@ -160,6 +160,46 @@ write_diff "docs/operations/renovate.md" \
     "$TMP/github-urls.diff"
 assert_pass "github.com URLs" "$TMP/github-urls.diff"
 
+write_diff "apps/pihole/pihole-secret.sops.yaml" \
+    'metadata:
+  name: pihole-secret
+  namespace: pihole
+  labels:
+    app: pihole
+stringData:
+  FTLCONF_webserver_api_password: ENC[AES256_GCM,data:abc,type:str]' \
+    "$TMP/sops-metadata.diff"
+assert_pass "sops metadata name/namespace/labels" "$TMP/sops-metadata.diff"
+
+write_diff "apps/pihole/pihole-ingress.yaml.example" \
+    '    - host: pihole.fritz.box
+        - grafana.fritz.box
+        - teslamate.fritz.box' \
+    "$TMP/fritz-box.diff"
+assert_pass "fritz.box LAN example hosts" "$TMP/fritz-box.diff"
+
+write_diff "apps/pihole/pihole.yaml" \
+    'value: pihole.svc.cluster.local
+args: ["--host", "collabora.seafile.svc"]
+url: http://seafile.seafile.svc.cluster.local' \
+    "$TMP/k8s-dns.diff"
+assert_pass "in-cluster service DNS" "$TMP/k8s-dns.diff"
+
+write_diff "docs/platform/sops.md" \
+    '```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pihole-secret
+```' \
+    "$TMP/docs-secret.diff"
+assert_pass "kind: Secret in documentation" "$TMP/docs-secret.diff"
+
+write_diff "scripts/README.md" \
+    'cp .ha.env.example .ha.env && chmod 600 .ha.env' \
+    "$TMP/ha-env-example.diff"
+assert_pass "filename .ha.env.example is not a host" "$TMP/ha-env-example.diff"
+
 # --- violations --------------------------------------------------------------
 
 write_diff "apps/homeassistant/dashboards/homelab.yaml" \

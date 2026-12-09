@@ -137,7 +137,6 @@ lan_host_in() {
 }
 
 ALLOWED_EMAIL_DOMAINS='^(example\.com|example\.org|example\.net|github\.com|users\.noreply\.github\.com|noreply\.github\.com)$'
-ALLOWED_SVC_ROOT='^(example\.com|example\.org|example\.net)$'
 SVC_PREFIX='ha|photos|rss|files|paperless|tm|teslamate|pihole|grafana|freshrss|seafile|immich|vaultwarden|vw|collabora'
 
 email_domain() {
@@ -145,13 +144,21 @@ email_domain() {
     echo "${addr##*@}" | tr '[:upper:]' '[:lower:]'
 }
 
-svc_root_domain() {
-    # ha.foo.bar -> foo.bar (last two labels)
-    local host="$1"
-    echo "$host" | awk -F. '{n=NF; if(n>=2) print $(n-1)"."$n; else print $0}' | tr '[:upper:]' '[:lower:]'
+# True for hosts that are intentional in this public repo (not a personal domain).
+allowed_service_host() {
+    local h
+    h="$(echo "$1" | tr '[:upper:]' '[:lower:]')"
+    case "$h" in
+        *.example.com|*.example.org|*.example.net) return 0 ;;
+        *.fritz.box) return 0 ;;
+        *.svc.cluster.local|*.cluster.local|*.svc) return 0 ;;
+        *.example) return 0 ;;  # filename suffix, e.g. .ha.env.example
+    esac
+    return 1
 }
 
-SOPS_META_KEYS='^(kms|gcp_kms|azure_kv|hc_vault|age|lastmodified|mac|pgp|unencrypted_suffix|encrypted_regex|path_regex|version|recipient|created_at|enc|unencrypted_regex|encrypted_suffix|shamir_threshold|mac_only_encrypted)$'
+# SOPS leaves metadata in cleartext; only data/stringData values are ciphertext.
+SOPS_SKIP_KEYS='^(kms|gcp_kms|azure_kv|hc_vault|age|lastmodified|mac|pgp|unencrypted_suffix|encrypted_regex|path_regex|version|recipient|created_at|enc|unencrypted_regex|encrypted_suffix|shamir_threshold|mac_only_encrypted|name|namespace|app|managed-by|type|kind|apiVersion|labels|annotations|stringData|data|metadata|sops)$'
 
 sops_plaintext_value() {
     local line="$1" key value
@@ -159,11 +166,10 @@ sops_plaintext_value() {
     [[ "$line" == *'${'* ]] && return 1
     [[ "$line" == *YOUR_* ]] && return 1
     [[ "$line" == *'<'* ]] && return 1
-    # key: value (simple YAML assignment)
     if [[ "$line" =~ ^[[:space:]]+([A-Za-z0-9_.-]+):[[:space:]]+(.+)$ ]]; then
         key="${BASH_REMATCH[1]}"
         value="${BASH_REMATCH[2]}"
-        [[ "$key" =~ $SOPS_META_KEYS ]] && return 1
+        [[ "$key" =~ $SOPS_SKIP_KEYS ]] && return 1
         [[ "$value" == '|'* || "$value" == '>'* || "$value" == '{'* || "$value" == '['* ]] && return 1
         [[ "$value" == '[]' || "$value" == '{}' ]] && return 1
         value="${value%\"}"
@@ -228,7 +234,7 @@ scan() {
         fi
 
         if [[ "$line" =~ ^kind:[[:space:]]*Secret[[:space:]]*$ ]]; then
-            if ! is_example_path "$path" && ! is_sops_resource "$path"; then
+            if ! is_example_path "$path" && ! is_sops_resource "$path" && [[ "$path" != docs/* ]]; then
                 note "plaintext kind: Secret manifest in ${path} (use *.sops.yaml)"
             fi
         fi
@@ -239,13 +245,11 @@ scan() {
             fi
         fi
 
-        # Service-style hosts (ha.X.Y etc.) that are not example.com
+        # Service-style hosts (ha.X.Y etc.) that are not an allowed suffix
         local host
         while read -r host; do
             [[ -z "$host" ]] && continue
-            local root
-            root="$(svc_root_domain "$host")"
-            if [[ ! "$root" =~ $ALLOWED_SVC_ROOT ]]; then
+            if ! allowed_service_host "$host"; then
                 note "service host ${host} in ${path} (use example.com or a placeholder)"
             fi
         done < <(grep -oE "\b(${SVC_PREFIX})\.[A-Za-z0-9.-]+\.[A-Za-z]{2,}" <<<"$line" || true)
