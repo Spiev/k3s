@@ -10,6 +10,10 @@ scripts/
   check_agent_update.sh      ← Report apt/EEPROM updates to HA via MQTT (k3s-a1)
   ha_dashboard_sync.sh       ← Deploy dashboard YAMLs from repo into HA PVC and reload
   k3s-monitor.sh             ← Cluster health metrics → Home Assistant via MQTT
+  check-public-hygiene.sh    ← Staged/CI scan: secrets, LAN host IPs, real hosts (public repo)
+  install-git-hooks.sh       ← Once per clone: core.hooksPath → scripts/githooks/
+  githooks/pre-commit        ← Runs check-public-hygiene.sh --staged
+  tests/                     ← Unit tests for the hygiene checker
   .mqtt_credentials.example  ← MQTT credentials template (copy to .mqtt_credentials, chmod 600)
   .restic.env.example        ← Restic + S3 credentials template (copy to .restic.env, chmod 600)
   .ha.env.example            ← HA API token template (copy to .ha.env, chmod 600)
@@ -85,3 +89,22 @@ Or via cron after a scheduled `git pull`:
 ```
 0 * * * * cd ~/k3s && git pull --ff-only && ~/k3s/scripts/ha_dashboard_sync.sh >> ~/k3s/logs/ha_dashboard_sync.log 2>&1
 ```
+
+### check-public-hygiene.sh
+
+The repo is public. This script scans **added** lines of a unified diff (not the whole tree) for the mistakes that actually leak here: Fritzbox LAN host IPs in dashboards, real service hosts/emails instead of `example.com`, plaintext `kind: Secret`, unencrypted `*.sops.yaml` values, credential filenames, gitignored ingress files, and a few high-confidence token prefixes.
+
+False-positive-averse: CIDRs, `192.168.178.1`, `YOUR_*` placeholders, `*.example` templates, Flux `substituteFrom: kind: Secret`, and encrypted SOPS files are allowed.
+
+```bash
+# After cloning the workstation (or any) checkout, once:
+./scripts/install-git-hooks.sh
+
+# Same check CI runs on the staged diff:
+./scripts/check-public-hygiene.sh --staged
+
+# Tests
+./scripts/tests/check-public-hygiene-test.sh
+```
+
+CI: `.github/workflows/public-hygiene.yml` (pull requests + push to `main`). The hook is local convenience; CI is the gate (Renovate and other clones included). Bypass with `git commit --no-verify` only if you know why.
