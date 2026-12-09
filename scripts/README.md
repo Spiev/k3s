@@ -5,7 +5,8 @@ Credential files (`.env`, `.mqtt_credentials`) are excluded from git via `.gitig
 
 ```
 scripts/
-  backup-agent.sh            ← Restic backup (Immich + HA) on the Agent-Node (k3s-a1)
+  backup.sh                  ← Restic backup (PVC-local, S3-direct) on every node
+  backup-agent.sh            ← DEPRECATED T7 path; keep until S3-repo merge + cron cutover
   check_agent_update.sh      ← Report apt/EEPROM updates to HA via MQTT (k3s-a1)
   ha_dashboard_sync.sh       ← Deploy dashboard YAMLs from repo into HA PVC and reload
   k3s-monitor.sh             ← Cluster health metrics → Home Assistant via MQTT
@@ -28,25 +29,36 @@ cp .ha.env.example           .ha.env           && chmod 600 .ha.env
 # Edit each file and fill in real values
 
 # Make scripts executable
-chmod 700 backup-agent.sh check_agent_update.sh ha_dashboard_sync.sh
+chmod 700 backup.sh check_agent_update.sh ha_dashboard_sync.sh
 ```
 
 ## Scripts
 
-### backup-agent.sh
+### backup.sh
 
-Backs up the Immich library and Home Assistant config PVCs from k3s local-path
-storage to an external HDD (primary Restic repo), then optionally mirrors offsite
-to Hetzner S3 via `restic copy`. Status is reported to Home Assistant via MQTT
-discovery/state/attributes.
-
-Runs daily at 03:03 (after Immich's built-in DB dump at ~02:00):
+One script on every node. It backs up whichever known-service PVCs exist on
+**this** node's local-path storage (`/var/lib/rancher/k3s/storage`). Data is
+node-local (local-path-provisioner); there is no SSH between the Pis, so a
+server-only orchestrator cannot see the other node's disks. Cron therefore
+runs on **both** nodes, same MQTT device. Each node keeps its own
+`RESTIC_REPO_S3` (two buckets for now; merge later, not in this path).
 
 ```
-3 3 * * * /home/stefan/k3s/scripts/backup-agent.sh >> /home/stefan/k3s/logs/backup-agent.log 2>&1
+# Server-Node (after 02:30 is fine; workloads here are small)
+30 2 * * * /home/stefan/k3s/scripts/backup.sh >> /home/stefan/logs/k3s-backup.log 2>&1
+
+# Agent-Node — AFTER Immich's built-in DB dump (~02:00)
+3 3 * * * /home/stefan/k3s/scripts/backup.sh >> /home/stefan/k3s/logs/backup.log 2>&1
 ```
 
-See [docs/operations/backup-restore.md](../docs/operations/backup-restore.md) for details and restore procedures.
+Dry-run detection (no restic, no MQTT writes besides none):
+
+```
+~/k3s/scripts/backup.sh --discover
+```
+
+See [docs/operations/backup-restore.md](../docs/operations/backup-restore.md)
+for the cutover (do **not** delete existing Restic repos) and restore.
 
 ### check_agent_update.sh
 

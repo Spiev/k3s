@@ -2,14 +2,16 @@
 
 ## Overview
 
-Unified backup strategy via Restic for all services:
+One script ([`scripts/backup.sh`](../../scripts/backup.sh)) on **every** node. local-path PVCs are node-local, and the Pis have no SSH to each other, so each node backs up only the data that sits on **its** disk. Same MQTT device, restic tags `--tag <service> --tag <node>`. Each node writes to **its own** `RESTIC_REPO_S3` (two buckets today — do not merge in the daily path).
 
-| Strategy | Tool | Services | Restore granularity |
-|---|---|---|---|
-| DB dump + Restic → Hetzner S3 | Restic | Teslamate, Seafile, Paperless | individual files, entire service |
-| PVC files + Restic → external HDD, mirrored to Hetzner S3 | Restic ([`backup-agent.sh`](../../scripts/README.md#backup-agentsh), Agent-Node) | Immich library, Home Assistant config (incl. HA's own nightly backups) | individual files, entire service |
+| Data | How | Typical node today |
+|---|---|---|
+| Teslamate / Seafile / Paperless (DB dump + PVC) | `pg_dumpall` / `mariadb-dump` into the PVC, then Restic → S3 | Server-Node |
+| Immich library (includes Immich's own DB dump) + HA config | Restic of the PVC → S3 | Agent-Node |
 
-The backup script runs as a cron job on the k3s node. It auto-detects running services, creates DB dumps, snapshots PVC data from the local-path filesystem, uploads everything to Hetzner S3 via Restic, and reports status per service via MQTT to Home Assistant.
+If a workload moves, the next cron on the **new** node picks up the PVC; the old node skips it. DB dumps need `kubectl` + kubeconfig on the node that holds the DB PVC (today: Server-Node).
+
+**Never** `restic forget` / `prune` / `init` / delete an existing repository from the daily path. USB/T7 is out of the cron; existing T7 and S3 repos stay until you decide otherwise.
 
 **Hetzner project:** `k3s-homelab` — S3 bucket: `<your-bucket-name>`
 
@@ -33,17 +35,18 @@ These values **cannot** be recovered from the cluster if etcd is gone. Store the
 
 ### How it works
 
-The backup script (`scripts/backup.sh`) runs as a cron job on the k3s node and:
-1. Auto-detects which known services have running pods
-2. Dumps each service database:
-   - **PostgreSQL** (Paperless, Teslamate): `pg_dumpall -f` writes the dump **into the database PVC**; the script then gzips it by reading the file from the local-path host filesystem and removes the temporary dump inside the pod. The large dump never streams through the k3s API-server exec proxy.
-   - **MariaDB** (Seafile): the smaller dump is streamed directly via `kubectl exec ... | gzip` into the staging directory (`BACKUP_TEMP_DIR`).
-3. Reads PVC data in-place from the local-path-provisioner filesystem — no local copy needed for large volumes (e.g. Paperless media)
-4. Uploads everything to Hetzner S3 via Restic (one snapshot per service, tagged)
-5. Reports status per service via MQTT to Home Assistant
-6. Cleans up the staging directory
+`scripts/backup.sh` on each node:
+1. Lists known services whose PVCs exist under `/var/lib/rancher/k3s/storage` **on this node** (`--discover` prints that list and exits)
+2. Dumps databases **only when the DB PVC is local** (needs kubeconfig):
+   - **PostgreSQL** (Paperless, Teslamate): `pg_dumpall -f` into the PVC, gzip from the host path, delete the temp file in the pod. Never stream a large dump through the k3s exec proxy.
+   - **MariaDB** (Seafile): same pattern (`mariadb-dump` into the PVC, gzip on the host).
+   - **Immich**: no extra dump — Immich's worker writes `immich-db-backup-*.sql.gz` into the library around 02:00; agent cron is 03:03 so the dump is on disk.
+3. `restic backup` of those paths to `RESTIC_REPO_S3` with `--tag <service> --tag <hostname>`
+4. MQTT discovery/state/attributes: `sensor.backup_<service>` plus `sensor.backup_node_<hostname>` (hyphens → underscores)
+5. Cleans the staging directory
 
-Each service gets its own HA sensor (`backup_teslamate`, `backup_seafile`, `backup_paperless`, `backup_overall`).
+MQTT `object_id` values (dashboard must use these, not `*_status` / `*_ngx` leftovers):
+`backup_paperless`, `backup_seafile`, `backup_teslamate`, `backup_immich`, `backup_homeassistant`, `backup_node_k3s`, `backup_node_k3s_a1`.
 
 > **Why Postgres dumps are written to the PVC.** Streaming a large `pg_dumpall`
 > straight through `kubectl exec ... | gzip` fails once the dump grows past
@@ -71,42 +74,31 @@ sudo apt install restic bc mosquitto-clients
 
 ```bash
 cd ~/k3s/scripts
-
-cp backup.sh.example backup.sh
 chmod 700 backup.sh
 
 cp .restic.env.example .restic.env
 chmod 600 .restic.env
 # Fill in: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, RESTIC_REPO_S3, RESTIC_PASSWORD_S3
 # RESTIC_REPO_S3 format: s3:https://nbg1.your-objectstorage.com/YOUR_BUCKET/restic-repo
+# Point at an EXISTING repo. Do not `restic init` over one that already has snapshots.
 
-cp .mqtt.env.example .mqtt.env
-chmod 600 .mqtt.env
+cp .mqtt_credentials.example .mqtt_credentials
+chmod 600 .mqtt_credentials
 # Fill in: MQTT_HOST, MQTT_PORT, MQTT_USER, MQTT_PASSWORD
+# (legacy .mqtt.env is still accepted by backup.sh)
 ```
 
-**Initialise Restic S3 repo** (once):
-
-```bash
-cd ~/k3s/scripts
-source .restic.env
-RESTIC_PASSWORD="$RESTIC_PASSWORD_S3" restic -r "$RESTIC_REPO_S3" init
-```
-
-**Set up cron job:**
-
-```bash
-crontab -e
-```
+**Cron** (do not replace the live agent T7 cron until the S3 merge below is done):
 
 ```
 30 2 * * * /home/stefan/k3s/scripts/backup.sh >> /home/stefan/logs/k3s-backup.log 2>&1
+ 3 3 * * * /home/stefan/k3s/scripts/backup.sh >> /home/stefan/k3s/logs/backup.log 2>&1
 ```
 
-**Test:**
+**Test detection only:**
 
 ```bash
-~/k3s/scripts/backup.sh
+~/k3s/scripts/backup.sh --discover
 ```
 
 Verify snapshots:
@@ -117,28 +109,21 @@ RESTIC_PASSWORD="$RESTIC_PASSWORD_S3" restic -r "$RESTIC_REPO_S3" snapshots
 
 ### Adding a new service
 
-When another service is migrated to k3s:
-1. Add the service name to `KNOWN_SERVICES` in `scripts/backup.sh.example`
-2. Add a `service_display_name()` case for it
-3. Add a `backup_<service>()` function (analogous to `backup_teslamate` or `backup_paperless`)
-4. Add a case to the dispatch block in Main
-5. Copy the updated file to `~/k3s/scripts/backup.sh` on the k3s node
+1. Add the name to `KNOWN_SERVICES` in `scripts/backup.sh`
+2. Add `service_display_name`, `service_has_local_data` (PVC suffix), `backup_<service>()`, and the dispatch `case`
+3. Commit; `git pull` on **both** nodes (the PVC may land on either)
 
-The script auto-detects running services — no manual enable/disable needed after onboarding.
+Detection is PVC-local — no enable flag.
+
+### Two S3 buckets (leave them)
+
+Server and agent already have separate `RESTIC_REPO_S3` values. Keep it that way. A later S3↔S3 `restic copy` can unify them; that is a separate job and must not run as part of the daily backup. Do **not** delete, forget, prune, or re-init either repo.
+
+Agent daily path once cut over: `backup.sh` → the **existing** agent S3 repo (parents already there — no Immich re-upload). T7 stays on the shelf until you say otherwise.
 
 ### Home Assistant dashboard
 
-Sensors appear automatically via MQTT Discovery after the first backup run. Example card:
-
-```yaml
-type: entities
-title: Restic Backup
-entities:
-  - entity: sensor.backup_overall
-  - entity: sensor.backup_teslamate
-  - entity: sensor.backup_seafile
-  - entity: sensor.backup_paperless
-```
+MQTT Discovery after the first run. Live cards: `apps/homeassistant/dashboards/homelab.yaml` (entity IDs = `sensor.backup_<object_id>`).
 
 ---
 
