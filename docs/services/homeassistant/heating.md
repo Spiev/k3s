@@ -14,7 +14,8 @@ Same idea as a Kubernetes controller: helpers hold the **desired state**, one au
 Intent (helpers)              Facts                     Reconciler
 input_number.soll_temp_<room> window sensors per room   Heizung Regler
 input_boolean.sommerbetrieb   (open ≥ delay)        ──► per room: summer → off
-        ▲                                                         window → 5 °C/off
+        ▲                     vacuum cleaning                     vacuum → 5 °C/off
+        │                                                         window → 5 °C/off
         │ set by                                                  else   → heat @ soll
 presence automations (blueprint)                        sends only if actual ≠ desired
 ```
@@ -28,6 +29,7 @@ presence automations (blueprint)                        sends only if actual ≠
 | Situation | Action |
 |---|---|
 | Summer mode on | All thermostats off — **has priority** over window and target temperature; re-checked when a thermostat switches on and every 15 min |
+| Vacuum robot cleaning (`binary_sensor.roborock_qrevo_maxv_reinigen` on) | All thermostats 5 °C / off — all doors are open during a run, so the flat is one thermal zone and per-room targets only push heat into colder rooms. Sensor stays `on` through mid-run mop washes (unlike `vacuum.*`, which goes `docked`). Back to `soll_temp` 2 min after the run ends. Unavailable = not cleaning |
 | Window open ≥ room delay | Room thermostats 5 °C / off; optional `window_off` devices (e.g. AC) off — once, also in summer mode, never switched back on |
 | All room windows closed | Heat at `soll_temp_<room>` |
 | Otherwise | Heat at `soll_temp_<room>` |
@@ -41,7 +43,7 @@ presence automations (blueprint)                        sends only if actual ≠
 |---|---|
 | `soll_temp_<room>` changed (10 s debounce) | that room |
 | window open (for delay) / closed | that room |
-| summer mode toggled, hourly, manual run | all |
+| summer mode toggled, vacuum cleaning (on ≥ 1 min / off ≥ 2 min), hourly, manual run | all |
 | *summer mode only:* a thermostat was switched on (`to: heat` — Tado via HomeKit only knows `off`/`heat`), every 15 min | all → switched **off** again |
 
 ---
