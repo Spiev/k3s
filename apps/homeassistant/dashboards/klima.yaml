@@ -22,18 +22,43 @@ views:
       heading: Außen
       heading_style: title
       icon: mdi:sun-thermometer
-    - graph: line
-      type: sensor
-      entity: sensor.outside_temperature
-      name: Temperatur
-      detail: 1
-      hours_to_show: 168
-    - graph: line
-      type: sensor
-      entity: sensor.outside_humidity
-      name: Luftfeuchtigkeit
-      detail: 2
-      hours_to_show: 168
+    - type: grid
+      square: false
+      columns: 2
+      cards:
+        - type: vertical-stack
+          cards:
+            - type: weather-forecast
+              entity: weather.forecast_home
+              show_current: true
+              show_forecast: true
+              forecast_type: daily
+              forecast_slots: 7
+            - type: entities
+              entities:
+                - sensor.sun_next_setting
+        - type: grid
+          square: false
+          columns: 2
+          cards:
+            - graph: line
+              type: sensor
+              entity: sensor.outside_temperature
+              name: Temperatur
+              detail: 1
+              hours_to_show: 168
+            - graph: line
+              type: sensor
+              entity: sensor.outside_humidity
+              name: Luftfeuchtigkeit
+              detail: 1
+              hours_to_show: 168
+      grid_options:
+        columns: full
+    - type: iframe
+      url: https://radar.wo-cloud.com/desktop/rr/compact?wrx=51.367,7.467&wrm=8&wrp=periodPrognose24h&wry=51.367,7.467
+      aspect_ratio: 75%
+      allow_open_top_navigation: true
     column_span: 4
   - type: grid
     cards:
