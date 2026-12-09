@@ -6,4 +6,4 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root"
 git config core.hooksPath scripts/githooks
 echo "core.hooksPath=$(git config --get core.hooksPath)"
-echo "pre-commit → scripts/check-public-hygiene.sh --staged"
+echo "pre-commit → scripts/check-leaks.sh --staged"

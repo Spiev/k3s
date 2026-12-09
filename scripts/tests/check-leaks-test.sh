@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/check-public-hygiene.sh
-# Run from anywhere: scripts/tests/check-public-hygiene-test.sh
+# Tests for scripts/check-leaks.sh
+# Run from anywhere: scripts/tests/check-leaks-test.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-CHECK="$ROOT/scripts/check-public-hygiene.sh"
+CHECK="$ROOT/scripts/check-leaks.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

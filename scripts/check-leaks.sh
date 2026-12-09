@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Public-repo hygiene: scan a unified diff's added lines for secrets,
+# Leak check: scan a unified diff's added lines for secrets,
 # plaintext Secret manifests, Fritzbox LAN host IPs, and real service hosts.
 #
 # Designed for this repo's conventions (placeholders, SOPS, gitignored
@@ -7,9 +7,9 @@
 # re-litigated. Conservative rules: prefer a miss over a false positive.
 #
 # Usage:
-#   scripts/check-public-hygiene.sh --staged
-#   scripts/check-public-hygiene.sh --range <from> <to>
-#   scripts/check-public-hygiene.sh --diff-file <path>
+#   scripts/check-leaks.sh --staged
+#   scripts/check-leaks.sh --range <from> <to>
+#   scripts/check-leaks.sh --diff-file <path>
 set -euo pipefail
 
 usage() {
@@ -78,7 +78,7 @@ collect_diff() {
 # Skip our own fixtures / pattern source so the check can be committed.
 skip_path() {
     local p="$1"
-    [[ "$p" == scripts/check-public-hygiene.sh ]] && return 0
+    [[ "$p" == scripts/check-leaks.sh ]] && return 0
     [[ "$p" == scripts/tests/* ]] && return 0
     return 1
 }
@@ -271,11 +271,11 @@ if [[ -n "$DIFF_TEXT" ]]; then
 fi
 
 if [[ ${#FINDINGS[@]} -eq 0 ]]; then
-    echo "public-hygiene: OK"
+    echo "check-leaks: OK"
     exit 0
 fi
 
-echo "public-hygiene: FAIL (${#FINDINGS[@]} finding(s))"
+echo "check-leaks: FAIL (${#FINDINGS[@]} finding(s))"
 for f in "${FINDINGS[@]}"; do
     echo "  - $f"
 done

@@ -1,4 +1,4 @@
-name: Public-repo hygiene
+name: Leak check
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  hygiene:
+  leaks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0
 
       - name: Unit tests
-        run: scripts/tests/check-public-hygiene-test.sh
+        run: scripts/tests/check-leaks-test.sh
 
       - name: Scan added lines in this change
         env:
@@ -28,9 +28,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$EVENT_NAME" = "pull_request" ]; then
-            scripts/check-public-hygiene.sh --range "$PR_BASE" "$SHA"
+            scripts/check-leaks.sh --range "$PR_BASE" "$SHA"
           elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
             echo "No parent commit — skip range scan (unit tests already ran)"
           else
-            scripts/check-public-hygiene.sh --range "$BEFORE" "$SHA"
+            scripts/check-leaks.sh --range "$BEFORE" "$SHA"
           fi
