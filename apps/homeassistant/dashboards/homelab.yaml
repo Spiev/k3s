@@ -43,7 +43,8 @@ views:
                 name: Letzter Systemstart
 
   # ===========================================================================
-  # BACKUP (Pi1 + k3s)
+  # BACKUP (cluster — PVC-local, S3)
+  # Entity IDs match MQTT object_id backup_<service> / backup_node_<hostname>
   # ===========================================================================
   - title: Backup
     path: backup
@@ -51,119 +52,100 @@ views:
     cards: []
     sections:
       - type: grid
-        title: k3s-a1
+        title: Nodes
         cards:
           - type: entity
-            entity: sensor.restic_backup_status
-            name: Backup Status k3s-a1
+            entity: sensor.backup_node_k3s
+            name: Backup k3s
+            icon: mdi:backup-restore
+            state_color: true
+          - type: entity
+            entity: sensor.backup_node_k3s_a1
+            name: Backup k3s-a1
             icon: mdi:backup-restore
             state_color: true
           - type: markdown
-            title: Letzter Backup
+            title: Letzter Lauf
             content: >
-              | | |
-
-              |---|---|
-
-              | **Letzter Lauf** | {{ state_attr('sensor.restic_backup_status',
-              'last_run') | as_datetime | relative_time }} |
-
-              | **Dauer** | {{ state_attr('sensor.restic_backup_status',
-              'duration_seconds') }}s |
-
-              | **S3 Status** | {{ state_attr('sensor.restic_backup_status',
-              's3_status') }} |
-          - type: markdown
-            title: Repository
-            content: >
-              | | **Lokal (SSD)** | **S3** |
+              | | **k3s** | **k3s-a1** |
 
               |---|---|---|
 
-              | **Größe** | {{ state_attr('sensor.restic_backup_status',
-              'repository_size_gb') }} GB | {{
-              state_attr('sensor.restic_backup_status', 's3_repository_size_gb') }}
-              GB |
+              | **Status** | {{ states('sensor.backup_node_k3s') }} | {{
+              states('sensor.backup_node_k3s_a1') }} |
 
-              | **Snapshots** | {{ state_attr('sensor.restic_backup_status',
-              'snapshot_count') }} | {{ state_attr('sensor.restic_backup_status',
-              's3_snapshot_count') }} |
-          - type: markdown
-            title: Details pro Service
-            content: >
-              | Service | Neue Dateien | Geändert |
-
-              |---------|-------------|----------|
-
-              | Immich | {{ state_attr('sensor.restic_backup_status',
-              'immich_files_new') }} | {{ state_attr('sensor.restic_backup_status',
-              'immich_files_changed') }} |
-
-              | Home Assistant | {{ state_attr('sensor.restic_backup_status',
-              'homeassistant_files_new') }} | {{
-              state_attr('sensor.restic_backup_status',
-              'homeassistant_files_changed') }} |
-          - type: logbook
-            title: Backup-Verlauf Pi1
-            entities:
-              - sensor.restic_backup_status
-            hours_to_show: 168
-      - type: grid
-        title: k3s
-        cards:
-          - type: entity
-            entity: sensor.backup_overall_status
-            name: k3s Server Backup
-            icon: mdi:backup-restore
-            state_color: true
-          - type: markdown
-            title: Letzter Backup
-            content: >
-              | | |
-
-              |---|---|
-
-              | **Letzter Lauf** | {% set t = state_attr('sensor.backup_overall_status',
+              | **Wann** | {% set t = state_attr('sensor.backup_node_k3s',
               'last_run') %}{{ t | as_datetime | relative_time if t else '—' }} |
+              {% set t = state_attr('sensor.backup_node_k3s_a1', 'last_run')
+              %}{{ t | as_datetime | relative_time if t else '—' }} |
 
-              | **Dauer** | {{ state_attr('sensor.backup_overall_status',
-              'duration_seconds') | default('—') }}s |
+              | **Dauer** | {{ state_attr('sensor.backup_node_k3s',
+              'duration_seconds') | default('—') }}s | {{
+              state_attr('sensor.backup_node_k3s_a1', 'duration_seconds') |
+              default('—') }}s |
 
-              | **Repo-Größe** | {{ state_attr('sensor.backup_overall_status',
-              'repository_size_gb') | default('—') }} GB |
-
-              | **Snapshots gesamt** | {{ state_attr('sensor.backup_overall_status',
-              'snapshot_count') | default('—') }} |
+              | **S3 Größe** | {{ state_attr('sensor.backup_node_k3s',
+              'repository_size_gb') | default('—') }} GB | {{
+              state_attr('sensor.backup_node_k3s_a1', 'repository_size_gb') |
+              default('—') }} GB |
+      - type: grid
+        title: Services
+        cards:
           - type: markdown
             title: Details pro Service
             content: >
-              | Service | Neue Dateien | Geändert | Snapshots |
+              | Service | Node | Neue Dateien | Geändert | Snapshots |
 
-              |---|---|---|---|
+              |---|---|---|---|---|
 
-              | **Paperless** | {{ state_attr('sensor.backup_paperless_ngx',
-              'files_new') | default('—') }} | {{ state_attr('sensor.backup_paperless_ngx',
-              'files_changed') | default('—') }} | {{ state_attr('sensor.backup_paperless_ngx',
+              | **Immich** | {{ state_attr('sensor.backup_immich', 'node') |
+              default('—') }} | {{ state_attr('sensor.backup_immich',
+              'files_new') | default('—') }} | {{
+              state_attr('sensor.backup_immich', 'files_changed') |
+              default('—') }} | {{ state_attr('sensor.backup_immich',
               'snapshot_count') | default('—') }} |
 
-              | **Seafile** | {{ state_attr('sensor.backup_seafile_status',
-              'files_new') | default('—') }} | {{ state_attr('sensor.backup_seafile_status',
-              'files_changed') | default('—') }} | {{ state_attr('sensor.backup_seafile_status',
+              | **Home Assistant** | {{ state_attr('sensor.backup_homeassistant',
+              'node') | default('—') }} | {{
+              state_attr('sensor.backup_homeassistant', 'files_new') |
+              default('—') }} | {{ state_attr('sensor.backup_homeassistant',
+              'files_changed') | default('—') }} | {{
+              state_attr('sensor.backup_homeassistant', 'snapshot_count') |
+              default('—') }} |
+
+              | **Paperless** | {{ state_attr('sensor.backup_paperless',
+              'node') | default('—') }} | {{ state_attr('sensor.backup_paperless',
+              'files_new') | default('—') }} | {{
+              state_attr('sensor.backup_paperless', 'files_changed') |
+              default('—') }} | {{ state_attr('sensor.backup_paperless',
               'snapshot_count') | default('—') }} |
 
-              | **Teslamate** | {{ state_attr('sensor.backup_teslamate_status',
-              'files_new') | default('—') }} | {{ state_attr('sensor.backup_teslamate_status',
-              'files_changed') | default('—') }} | {{ state_attr('sensor.backup_teslamate_status',
+              | **Seafile** | {{ state_attr('sensor.backup_seafile', 'node') |
+              default('—') }} | {{ state_attr('sensor.backup_seafile',
+              'files_new') | default('—') }} | {{
+              state_attr('sensor.backup_seafile', 'files_changed') |
+              default('—') }} | {{ state_attr('sensor.backup_seafile',
               'snapshot_count') | default('—') }} |
+
+              | **Teslamate** | {{ state_attr('sensor.backup_teslamate',
+              'node') | default('—') }} | {{
+              state_attr('sensor.backup_teslamate', 'files_new') |
+              default('—') }} | {{ state_attr('sensor.backup_teslamate',
+              'files_changed') | default('—') }} | {{
+              state_attr('sensor.backup_teslamate', 'snapshot_count') |
+              default('—') }} |
           - type: logbook
-            title: Backup-Verlauf k3s
+            title: Backup-Verlauf
             hours_to_show: 168
             target:
               entity_id:
-                - sensor.backup_overall_status
-                - sensor.backup_teslamate_status
-                - sensor.backup_seafile_status
-                - sensor.backup_paperless_ngx
+                - sensor.backup_node_k3s
+                - sensor.backup_node_k3s_a1
+                - sensor.backup_immich
+                - sensor.backup_homeassistant
+                - sensor.backup_paperless
+                - sensor.backup_seafile
+                - sensor.backup_teslamate
 
   # ===========================================================================
   # NETZWERK
@@ -203,7 +185,8 @@ views:
             title: FritzBox WAN
             entities:
               - entity: binary_sensor.YOUR_MYFRITZ_ID_myfritz_net
-                name: Fritzbox WAN Interface
+                name: Erreichbar
+                state_color: true
               - entity: sensor.YOUR_MYFRITZ_ID_myfritz_net_durchschnittliche_umlaufzeit
                 name: Durchschnittliche Umlaufzeit
               - entity: sensor.YOUR_MYFRITZ_ID_myfritz_net_jitter
@@ -212,19 +195,58 @@ views:
                 name: Minimale Umlaufzeit
               - entity: sensor.YOUR_MYFRITZ_ID_myfritz_net_maximale_umlaufzeit
                 name: Maximale Umlaufzeit
+              - entity: sensor.YOUR_MYFRITZ_ID_myfritz_net_paketverlust
+                name: Paketverlust
           - type: entities
             title: Google DNS2
             entities:
               - entity: binary_sensor.8_8_4_4
-                title: Google DNS2
+                name: Erreichbar
+                state_color: true
               - entity: sensor.8_8_4_4_durchschnittliche_umlaufzeit
                 name: Durchschnittliche Umlaufzeit
               - entity: sensor.8_8_4_4_jitter
                 name: Jitter
-              - entity: sensor.8_8_4_4_maximale_umlaufzeit
-                name: Maximale Umlaufzeit
               - entity: sensor.8_8_4_4_minimale_umlaufzeit
                 name: Minimale Umlaufzeit
+              - entity: sensor.8_8_4_4_maximale_umlaufzeit
+                name: Maximale Umlaufzeit
+              - entity: sensor.8_8_4_4_paketverlust
+                name: Paketverlust
+      - type: grid
+        cards:
+          - type: entities
+            title: Powerline Keller
+            entities:
+              - entity: binary_sensor.fahrradkeller_YOUR_POWERLINE_IP
+                name: Erreichbar
+                state_color: true
+              - entity: sensor.YOUR_POWERLINE_IP_durchschnittliche_umlaufzeit
+                name: Durchschnittliche Umlaufzeit
+              - entity: sensor.YOUR_POWERLINE_IP_jitter
+                name: Jitter
+              - entity: sensor.YOUR_POWERLINE_IP_minimale_umlaufzeit
+                name: Minimale Umlaufzeit
+              - entity: sensor.YOUR_POWERLINE_IP_maximale_umlaufzeit
+                name: Maximale Umlaufzeit
+              - entity: sensor.YOUR_POWERLINE_IP_paketverlust
+                name: Paketverlust
+          - type: entities
+            title: Tibber Pulse Bridge
+            entities:
+              - entity: binary_sensor.fahrradkeller_YOUR_TIBBER_BRIDGE_IP
+                name: Erreichbar
+                state_color: true
+              - entity: sensor.YOUR_TIBBER_BRIDGE_IP_durchschnittliche_umlaufzeit
+                name: Durchschnittliche Umlaufzeit
+              - entity: sensor.YOUR_TIBBER_BRIDGE_IP_jitter
+                name: Jitter
+              - entity: sensor.YOUR_TIBBER_BRIDGE_IP_minimale_umlaufzeit
+                name: Minimale Umlaufzeit
+              - entity: sensor.YOUR_TIBBER_BRIDGE_IP_maximale_umlaufzeit
+                name: Maximale Umlaufzeit
+              - entity: sensor.YOUR_TIBBER_BRIDGE_IP_paketverlust
+                name: Paketverlust
       - type: grid
         cards:
           - type: entities
