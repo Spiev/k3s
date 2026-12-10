@@ -57,8 +57,8 @@ Browser: https://<service>.example.com
          │
          ▼
     Router (Fritzbox) → forwards 80/443 directly → Traefik (Server-Node k3s)
-         │  TLS termination (manually-imported multi-SAN cert today — cert-manager
-         │  migration open, see docs/security-hardening-notes.md, local-only)
+         │  TLS termination (shared, manually-imported Let's Encrypt SAN cert
+         │  edge-bridge-cert for all public hostnames — by design)
          │  rate limiting + security headers + LAN-only IP allowlist via Traefik
          │  Middleware (infrastructure/traefik/traefik-middlewares.yaml)
          ▼
@@ -121,7 +121,7 @@ Secrets are encrypted with SOPS + age and committed as `*.sops.yaml` files. Flux
 | Flannel | CNI | Pod networking | k3s built-in |
 | MetalLB | Load Balancer | External IPs for services on bare metal (replaces k3s ServiceLB) | Installed via kubectl |
 | local-path-provisioner | Storage | Persistent volumes directly on node filesystem | k3s built-in |
-| cert-manager | Controller | Let's Encrypt TLS — installed and `Ready`, but ingresses still use a manually-imported cert; migration to cert-manager-issued certs is open (see `docs/security-hardening-notes.md`, local-only) | `cert-manager` namespace |
+| cert-manager | Controller | Let's Encrypt TLS — installed and `Ready`, but not wired to any ingress; public TLS uses the shared, manually-imported SAN certificate `edge-bridge-cert` covering all public hostnames (by design, see `infrastructure/cert-manager/README.md`) | `cert-manager` namespace |
 | Flux CD | GitOps | Automated deployment | Installed via flux CLI |
 | SOPS + age | Tool | Secret encryption (built into kustomize-controller) | Flux built-in, age key bootstrapped manually |
 | Prometheus + Grafana | Monitoring | Metrics & dashboards | kube-prometheus-stack |

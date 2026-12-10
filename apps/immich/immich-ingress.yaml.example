@@ -11,6 +11,8 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: >-
       kube-system-security-headers@kubernetescrd,
       kube-system-rate-limit-immich@kubernetescrd
+    # Do not enable: cert-manager would issue a separate cert per Ingress — TLS
+    # is the one shared SAN cert edge-bridge-cert (by design).
     # cert-manager.io/cluster-issuer: letsencrypt-prod   # Block A
 spec:
   ingressClassName: traefik

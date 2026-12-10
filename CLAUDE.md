@@ -10,7 +10,7 @@ Private k3s (lightweight Kubernetes) infrastructure repository. Hardware: 2× Ra
 - **Hardware**: 2× Raspberry Pi 5 (8 GB RAM) — Server-Node `k3s` (4 TB NVMe, control plane + Traefik only), Agent-Node `k3s-a1` (2 TB NVMe, all workloads incl. Immich — joined the cluster after the Docker migration completed)
 - **k3s**: both nodes joined, Agent-Node runs the workloads
 - **local-path-provisioner** (k3s built-in) for persistent storage — files stored directly on node filesystem
-- **Traefik** (k3s built-in) as ingress controller — the sole internet-facing entry point (cert-manager is installed and `Ready` but not yet wired to any ingress; a manually-imported cert is in use, see `docs/security-hardening-notes.md`, local-only, for the open migration)
+- **Traefik** (k3s built-in) as ingress controller — the sole internet-facing entry point (public TLS uses one shared, manually-imported Let's Encrypt SAN certificate `edge-bridge-cert` covering all public hostnames — not a wildcard, no per-host certs, by design; cert-manager is installed and `Ready` but not wired to any ingress, see `infrastructure/cert-manager/README.md`)
 - **Flux CD** for GitOps (pull-based, bootstrapped from this repo)
 - **SOPS + age** for encrypting secrets that can be committed to this public repo (built into Flux's kustomize-controller, no extra controller needed)
 

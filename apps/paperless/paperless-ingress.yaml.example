@@ -1,5 +1,7 @@
-# Edge = Traefik (post-flip): HTTPS on websecure, TLS from the bridge cert
-# (later: cert-manager). Copy to paperless-ingress.yaml (gitignored), set host +
+# Edge = Traefik (post-flip): HTTPS on websecure, TLS from the shared
+# edge-bridge-cert (one Let's Encrypt SAN cert for all public hostnames — by
+# design, see infrastructure/cert-manager/README.md).
+# Copy to paperless-ingress.yaml (gitignored), set host +
 # TLS secret. See .hermes/plans/2026-09-17_nginx-to-traefik-edge-flip.md.
 #
 # Two Ingress objects: the auth paths get the strict 5/min login limit, the rest
@@ -54,13 +56,15 @@ metadata:
       kube-system-security-headers@kubernetescrd,
       kube-system-rate-limit-general@kubernetescrd,
       kube-system-body-limit-upload@kubernetescrd
-    # cert-manager.io/cluster-issuer: letsencrypt-prod   # step 3, after cutover
+    # Do not enable: cert-manager would issue a separate cert per Ingress — TLS
+    # is the one shared SAN cert edge-bridge-cert (by design).
+    # cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: traefik
   tls:
     - hosts:
         - paperless.example.com       # <-- deine Domain
-      secretName: edge-bridge-cert  # bridge; later: cert-manager secret
+      secretName: edge-bridge-cert  # shared Let's Encrypt SAN cert (all public hostnames)
   rules:
     - host: paperless.example.com     # <-- deine Domain
       http:
