@@ -1,8 +1,9 @@
 # cert-manager
 
-Intended to issue + auto-renew Let's Encrypt certs for the public services,
-replacing the certbot container on the Docker host (edge flip). Not wired to any
-ingress today — see [Certificates in use](#certificates-in-use).
+Issues + auto-renews Let's Encrypt certs for the public services, replacing the
+certbot container on the Docker host (edge flip). Wiring it to the ingresses is
+the planned next step for the evening of 2026-12-10 — see
+[Certificates in use](#certificates-in-use).
 
 Installed from the **static release manifest** (no Helm — the cluster has no Helm
 tooling; plain manifests match the repo style and stay Flux-portable later).
@@ -29,22 +30,27 @@ kubectl apply -f cluster-issuer.yaml
 
 > **Timing:** the issuer can be applied anytime, but a `Certificate` only goes
 > `Ready` once Traefik holds :80 — i.e. AFTER the Fritzbox forward points at the
-> Server-Node (cutover). Until then it stays `pending` (expected). The shared
-> `edge-bridge-cert` serves TLS. See the edge-flip plan.
+> Server-Node (cutover). Until then it stays `pending` (expected). Until
+> cert-manager is wired to the ingresses, the shared `edge-bridge-cert` serves
+> TLS. See the edge-flip plan.
 
 ## Certificates in use
 
-Public ingress TLS uses exactly **one** certificate: `edge-bridge-cert`. It is a
-Let's Encrypt certificate (originally issued by certbot, imported manually) that
-contains all public hostnames as Subject Alternative Names (SANs). It is not a
-wildcard certificate, and there are no per-host certificates — this is by
-design, so internet clients get no certificate errors on any public hostname.
-Every public Ingress references this secret in `tls[].secretName`.
+Public ingress TLS currently uses exactly **one** certificate:
+`edge-bridge-cert`. It is a Let's Encrypt certificate (originally issued by
+certbot, imported manually) that contains all public hostnames as Subject
+Alternative Names (SANs). It is not a wildcard certificate, and there are no
+per-host certificates — this is by design, so internet clients get no
+certificate errors on any public hostname. Every public Ingress references this
+secret in `tls[].secretName`.
 
-cert-manager and the `letsencrypt-prod` ClusterIssuer are installed and `Ready`,
-but not wired to any ingress. Because `edge-bridge-cert` is imported manually,
-it does **not** auto-renew and must be renewed and re-imported by hand. Check
-its expiry and SAN list with:
+cert-manager (v1.21.2) and the `letsencrypt-prod` ClusterIssuer (HTTP-01 via
+Traefik) are installed and `Ready`. Wiring cert-manager to the ingresses —
+migrating from the manually imported `edge-bridge-cert` to cert-manager-issued,
+auto-renewed certificates — is the planned next step for the evening of
+2026-12-10. Until then, `edge-bridge-cert` serves public TLS. Because it is
+imported manually, it does **not** auto-renew until cert-manager takes over.
+Check its expiry and SAN list with:
 
 ```bash
 kubectl get secret edge-bridge-cert -A \

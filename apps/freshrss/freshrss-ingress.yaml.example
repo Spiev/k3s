@@ -1,6 +1,7 @@
 # Edge = Traefik (post-flip): HTTPS on websecure, TLS from the shared
 # edge-bridge-cert (one Let's Encrypt SAN cert for all public hostnames — by
-# design, see infrastructure/cert-manager/README.md).
+# design, see infrastructure/cert-manager/README.md); later: cert-manager
+# (wiring planned for 2026-12-10).
 # Copy to freshrss-ingress.yaml (gitignored), set host +
 # TLS secret. See .hermes/plans/2026-09-17_nginx-to-traefik-edge-flip.md.
 apiVersion: networking.k8s.io/v1
@@ -15,15 +16,16 @@ metadata:
       kube-system-security-headers@kubernetescrd,
       kube-system-rate-limit-general@kubernetescrd,
       kube-system-body-limit-default@kubernetescrd
-    # Do not enable: cert-manager would issue a separate cert per Ingress — TLS
-    # is the one shared SAN cert edge-bridge-cert (by design).
+    # cert-manager (step 3, after cutover): uncomment to auto-issue into the
+    # secret below instead of the bridge cert.
+    # Planned: enable when wiring cert-manager (scheduled 2026-12-10).
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: traefik
   tls:
     - hosts:
         - freshrss.example.com        # <-- deine Domain
-      secretName: edge-bridge-cert  # shared Let's Encrypt SAN cert (all public hostnames)
+      secretName: edge-bridge-cert  # shared Let's Encrypt SAN cert (all public hostnames); later: cert-manager
   rules:
     - host: freshrss.example.com      # <-- deine Domain
       http:

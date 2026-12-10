@@ -103,9 +103,10 @@ The playback stalls seen on 2026-11-06 were 429s from `rate-limit-general`,
 fixed with the dedicated `rate-limit-seafile` middleware.
 
 Tracked alongside the other open edge-flip items: CrowdSec + Traefik
-bouncer (open). Public TLS uses the shared Let's Encrypt SAN certificate
-`edge-bridge-cert` (by design); cert-manager is installed and `Ready` but not
-wired to the ingresses (see `infrastructure/cert-manager/README.md`).
+bouncer (open), cert-manager ClusterIssuer (installed and `Ready`; wiring to
+the ingresses is the planned next step for the evening of 2026-12-10 — until
+then public TLS uses the shared, manually-imported Let's Encrypt SAN
+certificate `edge-bridge-cert`, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`).
 
 ## Consequences
 
