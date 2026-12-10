@@ -122,7 +122,7 @@ Secrets are encrypted with SOPS + age and committed as `*.sops.yaml` files. Flux
 | Flannel | CNI | Pod networking | k3s built-in |
 | MetalLB | Load Balancer | External IPs for services on bare metal (replaces k3s ServiceLB) | Installed via kubectl |
 | local-path-provisioner | Storage | Persistent volumes directly on node filesystem | k3s built-in |
-| cert-manager | Controller | Let's Encrypt TLS — installed and `Ready`, but wiring to the ingresses planned for the evening of 2026-12-10; until then public TLS uses the shared, manually-imported SAN certificate `edge-bridge-cert` covering all public hostnames (by design, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`, local-only) | `cert-manager` namespace |
+| cert-manager | Controller | Let's Encrypt TLS — installed and `Ready`, but wiring to the ingresses planned for the evening of 2026-12-10; until then public TLS uses the shared, manually-imported SAN certificate `edge-bridge-cert` covering all public hostnames (by design, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`, local-only). Warning: do not uncomment the `cert-manager.io/cluster-issuer` annotation per Ingress (that would create five separate per-host certificates); planned is one shared `Certificate` (e.g. `homelab-tls` in `kube-system`) as Traefik's default certificate — see `infrastructure/cert-manager/README.md`. | `cert-manager` namespace |
 | Flux CD | GitOps | Automated deployment | Installed via flux CLI |
 | SOPS + age | Tool | Secret encryption (built into kustomize-controller) | Flux built-in, age key bootstrapped manually |
 | Prometheus + Grafana | Monitoring | Metrics & dashboards | kube-prometheus-stack |

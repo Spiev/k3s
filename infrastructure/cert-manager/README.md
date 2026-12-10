@@ -57,3 +57,35 @@ kubectl get secret edge-bridge-cert -A \
   -o jsonpath='{.data.tls\.crt}' | base64 -d \
   | openssl x509 -noout -dates -ext subjectAltName
 ```
+
+> **Warning:** Do **not** uncomment the `cert-manager.io/cluster-issuer`
+> annotation on the individual Ingresses. cert-manager would then create one
+> `Certificate` per annotated Ingress, in that Ingress's namespace, covering
+> only the host(s) listed in that Ingress — i.e. five separate per-host
+> certificates (one per Ingress/namespace) instead of the single shared SAN
+> certificate. The planned approach is one shared `Certificate` (e.g.
+> `homelab-tls` in `kube-system`, the Traefik namespace) whose `dnsNames` list
+> all public hostnames, used by Traefik as its default certificate (TLSStore
+> default). Note: an Ingress that sets `tls[].secretName` (today
+> `edge-bridge-cert`) serves that secret instead of Traefik's default
+> certificate.
+
+Example only — not a committed manifest:
+
+```yaml
+# Example: one shared SAN Certificate for all public hostnames
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homelab-tls
+  namespace: kube-system
+spec:
+  secretName: homelab-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - <public-hostname-1>
+    - <public-hostname-2>
+    # ... all public hostnames
+```

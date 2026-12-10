@@ -106,7 +106,7 @@ Tracked alongside the other open edge-flip items: CrowdSec + Traefik
 bouncer (open), cert-manager ClusterIssuer (installed and `Ready`; wiring to
 the ingresses is the planned next step for the evening of 2026-12-10 — until
 then public TLS uses the shared, manually-imported Let's Encrypt SAN
-certificate `edge-bridge-cert`, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`).
+certificate `edge-bridge-cert`, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`. Warning: do not uncomment the `cert-manager.io/cluster-issuer` annotation per Ingress (that would create five separate per-host certificates); planned is one shared `Certificate` (e.g. `homelab-tls` in `kube-system`) as Traefik's default certificate — see `infrastructure/cert-manager/README.md`.)
 
 ## Consequences
 

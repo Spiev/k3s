@@ -16,9 +16,10 @@ metadata:
       kube-system-security-headers@kubernetescrd,
       kube-system-rate-limit-general@kubernetescrd,
       kube-system-body-limit-default@kubernetescrd
-    # cert-manager (step 3, after cutover): uncomment to auto-issue into the
-    # secret below instead of the bridge cert.
-    # Planned: enable when wiring cert-manager (scheduled 2026-12-10).
+    # cert-manager (step 3, after cutover): do NOT uncomment this annotation per
+    # Ingress — that would create a separate per-host certificate. Planned
+    # instead: one shared Certificate for all public hostnames (scheduled
+    # 2026-12-10), see infrastructure/cert-manager/README.md.
     # cert-manager.io/cluster-issuer: letsencrypt-prod
 spec:
   ingressClassName: traefik

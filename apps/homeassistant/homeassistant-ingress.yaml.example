@@ -35,7 +35,9 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: >-
       kube-system-security-headers@kubernetescrd,
       kube-system-rate-limit-general@kubernetescrd
-    # Planned: enable when wiring cert-manager (scheduled 2026-12-10).
+    # Do NOT uncomment per Ingress (separate per-host cert). Planned instead:
+    # one shared Certificate (scheduled 2026-12-10), see
+    # infrastructure/cert-manager/README.md.
     # cert-manager.io/cluster-issuer: letsencrypt-prod   # Block A
 spec:
   ingressClassName: traefik
