@@ -3,8 +3,8 @@ set -euo pipefail  # Exit on error, undefined variables, and pipe failures
 
 # ============================================================================
 # DEPRECATED daily path — replaced by scripts/backup.sh (S3-direct, PVC-local).
-# Keep this file until the S3-repo merge + cron cutover; do not delete the T7
-# or any Restic repo. See docs/operations/backup-restore.md.
+# Cron cutover 2026-12-11; keep this file and the T7 disk until explicitly
+# deleted. Do not delete any Restic repo. See docs/operations/backup-restore.md.
 #
 # k3s Agent-Node (k3s-a1) Restic backup — Immich + Home Assistant
 # ============================================================================
