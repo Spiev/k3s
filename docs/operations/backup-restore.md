@@ -88,7 +88,7 @@ chmod 600 .mqtt_credentials
 # (legacy .mqtt.env is still accepted by backup.sh)
 ```
 
-**Cron** (do not replace the live agent T7 cron until the S3 merge below is done):
+**Cron** (both nodes, live since 2026-12-11 — agent is S3-direct, T7 is not in the daily path):
 
 ```
 30 2 * * * /home/stefan/k3s/scripts/backup.sh >> /home/stefan/logs/k3s-backup.log 2>&1
@@ -119,11 +119,17 @@ Detection is PVC-local — no enable flag.
 
 Server and agent already have separate `RESTIC_REPO_S3` values. Keep it that way. A later S3↔S3 `restic copy` can unify them; that is a separate job and must not run as part of the daily backup. Do **not** delete, forget, prune, or re-init either repo.
 
-Agent daily path once cut over: `backup.sh` → the **existing** agent S3 repo (parents already there — no Immich re-upload). T7 stays on the shelf until you say otherwise.
+Agent daily path (cut over 2026-12-11): `backup.sh` → the **existing** agent S3 repo. Parents matched the PVC paths (no Immich re-upload). T7 is out of cron; keep the disk as a cold copy until you decide otherwise. Do not `restic init` a new repo.
 
 ### Home Assistant dashboard
 
-MQTT Discovery after the first run. Live cards: `apps/homeassistant/dashboards/homelab.yaml` (entity IDs = `sensor.backup_<object_id>`).
+MQTT Discovery uses `object_id` `backup_<service>` / `backup_node_<hostname>`. **Live Lovelace must use HA entity-registry IDs**, which often differ:
+
+- Node: `sensor.k3s_backup_node_k3s`, `sensor.k3s_backup_node_k3s_a1`
+- Agent services: `sensor.k3s_backup_immich`, `sensor.k3s_backup_home_assistant`
+- Server services (kept from first discovery): `sensor.backup_paperless_ngx`, `sensor.backup_seafile_status`, `sensor.backup_teslamate_status`
+
+Git `apps/homeassistant/dashboards/homelab.yaml` is sanitized and uses the *script* object_ids — do **not** `ha_dashboard_sync.sh` it over the PVC (clobbers Powerline/Tibber IDs and the live registry names). Patch live YAML independently; confirm IDs with `GET /api/states` on k3s-a1 (`http://localhost:8123`).
 
 ---
 

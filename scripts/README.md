@@ -6,7 +6,7 @@ Credential files (`.env`, `.mqtt_credentials`) are excluded from git via `.gitig
 ```
 scripts/
   backup.sh                  ← Restic backup (PVC-local, S3-direct) on every node
-  backup-agent.sh            ← DEPRECATED T7 path; keep until S3-repo merge + cron cutover
+  backup-agent.sh            ← DEPRECATED T7 path; kept on disk, not in cron (cutover 2026-12-11)
   check_agent_update.sh      ← Report apt/EEPROM updates to HA via MQTT (k3s-a1)
   ha_dashboard_sync.sh       ← Deploy dashboard YAMLs from repo into HA PVC and reload
   k3s-monitor.sh             ← Cluster health metrics → Home Assistant via MQTT
@@ -62,7 +62,7 @@ Dry-run detection (no restic, no MQTT writes besides none):
 ```
 
 See [docs/operations/backup-restore.md](../docs/operations/backup-restore.md)
-for the cutover (do **not** delete existing Restic repos) and restore.
+for restore. Do **not** delete existing Restic repos or the T7 disk until decided.
 
 ### check_agent_update.sh
 
