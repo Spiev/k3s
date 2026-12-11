@@ -5,6 +5,7 @@
 # Sidecar pickup: label grafana_dashboard=1 (chart default searchNamespace: ALL).
 # local-path PVC fill is NOT a tile: kubelet volume stats report the node disk
 # for every PVC (no quota), so it duplicated the Disk panel.
+# Stat tiles have data links to existing mixin dashboards (relative /d/<uid>).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -69,7 +70,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Kubernetes / Compute Resources / Cluster",
+                  "url": "/d/efa86fd1d0c121a26444b636a3f509a8",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -110,7 +118,14 @@ data:
             }
           ],
           "title": "Nodes Ready",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Kubernetes / Compute Resources / Cluster",
+              "url": "/d/efa86fd1d0c121a26444b636a3f509a8",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -138,7 +153,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Kubernetes / Compute Resources / Namespace (Pods)",
+                  "url": "/d/85a562078cdf77779eaa1add43ccec1e",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -179,7 +201,14 @@ data:
             }
           ],
           "title": "Pods not Running",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Kubernetes / Compute Resources / Namespace (Pods)",
+              "url": "/d/85a562078cdf77779eaa1add43ccec1e",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -207,7 +236,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Prometheus / Overview",
+                  "url": "/d/9fa0d141-d019-4ad7-8bc5-42196ee308bd",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -248,7 +284,14 @@ data:
             }
           ],
           "title": "Targets Down",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Prometheus / Overview",
+              "url": "/d/9fa0d141-d019-4ad7-8bc5-42196ee308bd",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -280,7 +323,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Alertmanager / Overview",
+                  "url": "/d/alertmanager-overview",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -321,7 +371,14 @@ data:
             }
           ],
           "title": "Alerts Firing",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Alertmanager / Overview",
+              "url": "/d/alertmanager-overview",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "collapsed": false,
@@ -368,7 +425,14 @@ data:
               },
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "links": [
+                {
+                  "title": "Node Exporter / Nodes",
+                  "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -409,7 +473,14 @@ data:
             }
           ],
           "title": "CPU",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Node Exporter / Nodes",
+              "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -443,7 +514,14 @@ data:
               },
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "links": [
+                {
+                  "title": "Node Exporter / Nodes",
+                  "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -484,7 +562,14 @@ data:
             }
           ],
           "title": "RAM",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Node Exporter / Nodes",
+              "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -518,7 +603,14 @@ data:
               },
               "unit": "percent",
               "min": 0,
-              "max": 100
+              "max": 100,
+              "links": [
+                {
+                  "title": "Node Exporter / Nodes",
+                  "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -559,7 +651,14 @@ data:
             }
           ],
           "title": "Disk",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Node Exporter / Nodes",
+              "url": "/d/7d57716318ee0dddbac5a7f451fb7753?var-instance=${__field.labels.instance}",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -591,7 +690,14 @@ data:
                   }
                 ]
               },
-              "unit": "reqps"
+              "unit": "reqps",
+              "links": [
+                {
+                  "title": "Traefik Official Kubernetes Dashboard",
+                  "url": "/d/n5bu_kv4k",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -632,7 +738,14 @@ data:
             }
           ],
           "title": "Traefik 5xx",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Traefik Official Kubernetes Dashboard",
+              "url": "/d/n5bu_kv4k",
+              "targetBlank": true
+            }
+          ]
         },
         {
           "datasource": {
@@ -660,7 +773,14 @@ data:
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Flux Control Plane",
+                  "url": "/d/flux-control-plane",
+                  "targetBlank": true
+                }
+              ]
             },
             "overrides": []
           },
@@ -701,7 +821,14 @@ data:
             }
           ],
           "title": "Flux not Ready",
-          "type": "stat"
+          "type": "stat",
+          "links": [
+            {
+              "title": "Flux Control Plane",
+              "url": "/d/flux-control-plane",
+              "targetBlank": true
+            }
+          ]
         }
       ],
       "refresh": "30s",

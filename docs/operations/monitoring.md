@@ -150,7 +150,7 @@ git push
 
 Ships with pre-built dashboards for nodes, pods, PVCs, and host metrics (including Raspi CPU temperature via `node_thermal_zone_temp`). Placement, resource limits, exposure and alerting scope are documented in [Decision: Cluster Monitoring](../decisions/cluster-monitoring.md); the actual Helm values live in `infrastructure/monitoring/kube-prometheus-stack.yaml`.
 
-Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-dashboard.yaml`) is a traffic-light overlay on those same scrapes (nodes/pods/targets/filtered mixin alerts, per-node CPU/RAM/disk, Traefik 5xx, Flux Ready). Grafana sidecar picks it up via `grafana_dashboard: "1"`. Pi-hardware (temp/fan/undervoltage) stays in Home Assistant. Do not add a PVC-fill tile: local-path has no quota, so kubelet volume stats repeat the node disk for every PVC.
+Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-dashboard.yaml`) is a traffic-light overlay on those same scrapes (nodes/pods/targets/filtered mixin alerts, per-node CPU/RAM/disk, Traefik 5xx, Flux Ready). Click a tile to open the matching mixin dashboard (relative `/d/<uid>`). Grafana sidecar picks it up via `grafana_dashboard: "1"`. Pi-hardware (temp/fan/undervoltage) stays in Home Assistant. Do not add a PVC-fill tile: local-path has no quota, so kubelet volume stats repeat the node disk for every PVC.
 
 ---
 
