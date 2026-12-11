@@ -5,9 +5,23 @@ certbot container on the Docker host (edge flip). Since 2026-12-11 it issues the
 single shared SAN certificate for all public hostnames — see
 [Certificates in use](#certificates-in-use) and the [Roadmap](#roadmap).
 
-Installed from the **static release manifest** (no Helm — the cluster has no Helm
-tooling; plain manifests match the repo style and stay Flux-portable later).
-Only the `ClusterIssuer` is a committed manifest here.
+cert-manager itself is installed from the **static release manifest** (no Helm —
+the cluster has no Helm tooling; plain manifests match the repo style). Its
+configuration is Flux-managed (Kustomization `cert-manager`,
+`clusters/raspi/cert-manager.yaml`):
+
+| File | Content |
+|------|---------|
+| `letsencrypt-prod.yaml` | `ClusterIssuer` `letsencrypt-prod` (HTTP-01 via Traefik) |
+| `homelab-tls.yaml` | the shared SAN `Certificate` `homelab-tls` |
+| `../traefik/traefik-tlsstore.yaml` | `TLSStore default` → `homelab-tls` (Kustomization `infrastructure`) |
+
+Private values come from the SOPS-encrypted `cluster-vars` Secret
+(`infrastructure/cluster-vars/cluster-vars.sops.yaml`) via Flux substitution:
+`PUBLIC_DOMAIN` (hostnames are `<prefix>.${PUBLIC_DOMAIN}`) and `ACME_EMAIL`.
+Strict substitution: both must be defined, or the Kustomization fails. Issuer
+and Certificate carry `kustomize.toolkit.fluxcd.io/prune: disabled`, so
+deleting a file from git never deletes them (that would break public TLS).
 
 ## Install
 
@@ -16,18 +30,6 @@ Version is pinned (bump deliberately; mirror the `k3s-version.env` idea).
 ```bash
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.2/cert-manager.yaml
 kubectl -n cert-manager wait --for=condition=Available deploy --all --timeout=120s
-```
-
-## Issuer
-
-`cluster-issuer.yaml` (real file, gitignored — holds the ACME account email) is
-derived from `cluster-issuer.yaml.example`. HTTP-01 solver via Traefik.
-`homelab-tls.yaml` (real file, gitignored — holds the real hostnames) contains
-the `Certificate` and the `TLSStore`, see [Templates](#templates).
-
-```bash
-cp cluster-issuer.yaml.example cluster-issuer.yaml   # set EMAIL
-kubectl apply -f cluster-issuer.yaml
 ```
 
 ## Certificates in use
@@ -59,9 +61,9 @@ kubectl -n kube-system get secret homelab-tls \
   | openssl x509 -noout -issuer -dates -ext subjectAltName
 ```
 
-**New public hostname:** add it to `dnsNames` in `homelab-tls.yaml`, then run
-`kubectl apply -f homelab-tls.yaml`. cert-manager reissues the certificate. The
-new Ingress gets `tls.hosts` without a `secretName`.
+**New public hostname:** add `<prefix>.${PUBLIC_DOMAIN}` to `dnsNames` in
+`homelab-tls.yaml` and merge — Flux applies it, cert-manager reissues the
+certificate. The new Ingress gets `tls.hosts` without a `secretName`.
 
 > **Warning:** Do **not** add the `cert-manager.io/cluster-issuer` annotation
 > to individual Ingresses. cert-manager would then create one `Certificate` per
@@ -127,10 +129,10 @@ winning for its hostnames, even after it has expired.
   `docs/security-hardening-notes.md` updated.
 - ✅ Local `*-ingress.yaml` files re-exported from the live cluster (the
   paperless one had drifted; freshrss/homeassistant/immich had none).
-- Open: decide where the `Certificate`/`TLSStore` live. They contain the real
-  hostnames, so either keep them local-only (gitignored, like the Ingresses) or
-  make them Flux-managed via a hostname variable in `cluster-vars` (SOPS)
-  plus a Flux Kustomization for `infrastructure/cert-manager`.
+- ✅ `Certificate`, `ClusterIssuer` and `TLSStore` are Flux-managed; domain
+  and ACME email via SOPS variables in `cluster-vars` (best practice for
+  public GitOps repos: domain encrypted, subdomain prefixes in clear text —
+  hostnames are public anyway via DNS and Certificate Transparency logs).
 
 ### Phase 2 — expiry monitoring
 
@@ -148,36 +150,4 @@ be monitored independently:
 - Move the cert-manager install itself to Flux (HelmRelease or the static
   manifest under a Kustomization) and let Renovate track the version.
 
-### Templates
-
-```yaml
-apiVersion: cert-manager.io/v1
-kind: Certificate
-metadata:
-  name: homelab-tls
-  namespace: kube-system
-  labels:
-    app: cert-manager
-spec:
-  secretName: homelab-tls
-  issuerRef:
-    name: letsencrypt-prod
-    kind: ClusterIssuer
-  privateKey:
-    rotationPolicy: Always
-  dnsNames:
-    - <public-hostname-1>
-    - <public-hostname-2>
-    # ... all public Ingress hostnames
----
-apiVersion: traefik.io/v1alpha1
-kind: TLSStore
-metadata:
-  name: default          # Traefik only honours a TLSStore named "default"
-  namespace: kube-system # must be the namespace of the secret
-  labels:
-    app: traefik
-spec:
-  defaultCertificate:
-    secretName: homelab-tls
-```
+The manifests live in this directory, see the table at the top.

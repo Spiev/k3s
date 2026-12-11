@@ -1,0 +1,16 @@
+# Traefik's default certificate = the shared cert-manager SAN cert homelab-tls
+# (infrastructure/cert-manager/homelab-tls.yaml). Public Ingresses set no
+# tls[].secretName, so Traefik serves this cert for every public hostname.
+# Traefik only honours a TLSStore named "default"; it must live in the
+# namespace of the secret.
+apiVersion: traefik.io/v1alpha1
+kind: TLSStore
+metadata:
+  name: default
+  namespace: kube-system
+  labels:
+    app: traefik
+    managed-by: flux
+spec:
+  defaultCertificate:
+    secretName: homelab-tls
