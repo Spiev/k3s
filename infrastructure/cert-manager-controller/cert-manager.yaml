@@ -1,0 +1,66 @@
+# cert-manager controller, installed via Flux HelmRelease (Renovate tracks the
+# chart version through its flux manager). The configuration (ClusterIssuer,
+# shared SAN Certificate) lives in infrastructure/cert-manager and depends on
+# this Kustomization (clusters/raspi/cert-manager.yaml).
+#
+# Migrated on 2026-12-11 from the static release manifest: the existing
+# resources were adopted by Helm (meta.helm.sh/* annotations), see
+# infrastructure/cert-manager/README.md.
+#
+# Safety: Namespace and HelmRelease are prune-disabled — removing this file from
+# git must not uninstall cert-manager or delete its namespace. crds.keep keeps
+# the CRDs (and with them every Certificate) even on a Helm uninstall.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cert-manager
+  labels:
+    app: cert-manager
+    managed-by: flux
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: jetstack
+  namespace: cert-manager
+  labels:
+    app: cert-manager
+    managed-by: flux
+spec:
+  interval: 1h
+  url: https://charts.jetstack.io
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager
+  namespace: cert-manager
+  labels:
+    app: cert-manager
+    managed-by: flux
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  interval: 30m
+  releaseName: cert-manager   # must match the adopted resources' annotation
+  chart:
+    spec:
+      chart: cert-manager
+      version: "v1.21.2"
+      sourceRef:
+        kind: HelmRepository
+        name: jetstack
+        namespace: cert-manager
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    crds:
+      enabled: true   # CRDs are part of the release (like the static manifest)
+      keep: true      # helm.sh/resource-policy: keep — never delete CRDs

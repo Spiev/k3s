@@ -5,10 +5,16 @@ certbot container on the Docker host (edge flip). Since 2026-12-11 it issues the
 single shared SAN certificate for all public hostnames — see
 [Certificates in use](#certificates-in-use) and the [Roadmap](#roadmap).
 
-cert-manager itself is installed from the **static release manifest** (no Helm —
-the cluster has no Helm tooling; plain manifests match the repo style). Its
-configuration is Flux-managed (Kustomization `cert-manager`,
-`clusters/raspi/cert-manager.yaml`):
+Everything is Flux-managed:
+
+- **Controller:** HelmRelease `cert-manager` (chart from `charts.jetstack.io`) in
+  `infrastructure/cert-manager-controller/`, Kustomization
+  `cert-manager-controller`. Renovate tracks the chart version (flux manager).
+  CRDs are part of the release (`crds.enabled`) and are never deleted
+  (`crds.keep`). Namespace and HelmRelease are prune-disabled.
+- **Configuration:** this directory, Kustomization `cert-manager`
+  (`clusters/raspi/cert-manager.yaml`), which depends on `cluster-vars` and
+  `cert-manager-controller`:
 
 | File | Content |
 |------|---------|
@@ -23,13 +29,21 @@ Strict substitution: both must be defined, or the Kustomization fails. Issuer
 and Certificate carry `kustomize.toolkit.fluxcd.io/prune: disabled`, so
 deleting a file from git never deletes them (that would break public TLS).
 
-## Install
+## Install / upgrade
 
-Version is pinned (bump deliberately; mirror the `k3s-version.env` idea).
+Via Flux: bump `version` in the HelmRelease (Renovate opens the PR). Read the
+cert-manager release notes before a minor/major upgrade.
+
+History: until 2026-12-11 cert-manager was installed from the static release
+manifest (`kubectl apply -f …/v1.21.2/cert-manager.yaml`). Helm adopted the
+existing resources (same names, release `cert-manager` in namespace
+`cert-manager`) after these annotations/labels were set on every object of that
+manifest (except the Namespace):
 
 ```bash
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.2/cert-manager.yaml
-kubectl -n cert-manager wait --for=condition=Available deploy --all --timeout=120s
+kubectl annotate <kind> <name> [-n <ns>] --overwrite \
+  meta.helm.sh/release-name=cert-manager meta.helm.sh/release-namespace=cert-manager
+kubectl label <kind> <name> [-n <ns>] --overwrite app.kubernetes.io/managed-by=Helm
 ```
 
 ## Certificates in use
@@ -145,9 +159,7 @@ be monitored independently:
 - External check: certificate expiry in the uptime monitor (see
   `docs/decisions/uptime-monitoring.md`).
 
-### Phase 3 — optional
+### Phase 3 — cert-manager via Flux + Renovate ✅ done 2026-12-11
 
-- Move the cert-manager install itself to Flux (HelmRelease or the static
-  manifest under a Kustomization) and let Renovate track the version.
-
-The manifests live in this directory, see the table at the top.
+- HelmRelease in `infrastructure/cert-manager-controller/`, existing resources
+  adopted by Helm (see [Install / upgrade](#install--upgrade)).
