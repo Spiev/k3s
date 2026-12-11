@@ -57,9 +57,9 @@ Browser: https://<service>.example.com
          │
          ▼
     Router (Fritzbox) → forwards 80/443 directly → Traefik (Server-Node k3s)
-         │  TLS termination (shared, manually-imported Let's Encrypt SAN cert
-         │  edge-bridge-cert for all public hostnames; cert-manager wiring planned
-         │  for the evening of 2026-12-10, see docs/security-hardening-notes.md)
+         │  TLS termination (one shared Let's Encrypt SAN cert homelab-tls for
+         │  all public hostnames, issued + renewed by cert-manager, Traefik
+         │  default cert; see infrastructure/cert-manager/README.md)
          │  rate limiting + security headers + LAN-only IP allowlist via Traefik
          │  Middleware (infrastructure/traefik/traefik-middlewares.yaml)
          ▼
@@ -122,7 +122,7 @@ Secrets are encrypted with SOPS + age and committed as `*.sops.yaml` files. Flux
 | Flannel | CNI | Pod networking | k3s built-in |
 | MetalLB | Load Balancer | External IPs for services on bare metal (replaces k3s ServiceLB) | Installed via kubectl |
 | local-path-provisioner | Storage | Persistent volumes directly on node filesystem | k3s built-in |
-| cert-manager | Controller | Let's Encrypt TLS — installed and `Ready`, but wiring to the ingresses planned for the evening of 2026-12-10; until then public TLS uses the shared, manually-imported SAN certificate `edge-bridge-cert` covering all public hostnames (by design, see `infrastructure/cert-manager/README.md` and `docs/security-hardening-notes.md`, local-only). Warning: do not uncomment the `cert-manager.io/cluster-issuer` annotation per Ingress (that would create five separate per-host certificates); planned is one shared `Certificate` (e.g. `homelab-tls` in `kube-system`) as Traefik's default certificate — see `infrastructure/cert-manager/README.md`. | `cert-manager` namespace |
+| cert-manager | Controller | Let's Encrypt TLS — issues and auto-renews the single shared SAN certificate `homelab-tls` (all public hostnames, by design), served by Traefik as its default certificate (`TLSStore default`); no per-Ingress annotation — see `infrastructure/cert-manager/README.md` | `cert-manager` namespace |
 | Flux CD | GitOps | Automated deployment | Installed via flux CLI |
 | SOPS + age | Tool | Secret encryption (built into kustomize-controller) | Flux built-in, age key bootstrapped manually |
 | Prometheus + Grafana | Monitoring | Metrics & dashboards | kube-prometheus-stack |
