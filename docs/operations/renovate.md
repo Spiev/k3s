@@ -200,6 +200,13 @@ it tracks `HelmRelease.spec.chart.spec.version` against the chart's
 `HelmRepository` and opens a PR on a new release, the same way the
 `kubernetes` manager tracks plain `image:` fields.
 
+Flux-managed Helm charts:
+
+| Chart | HelmRelease | Note |
+|-------|-------------|------|
+| `kube-prometheus-stack` | `infrastructure/monitoring/kube-prometheus-stack.yaml` | every update reviewed, see below |
+| `cert-manager` | `infrastructure/cert-manager-controller/cert-manager.yaml` | since 2026-12-11; read the cert-manager release notes before approving a minor/major update (CRD changes, removed flags). CRDs ship with the chart (`crds.enabled`) and are kept on uninstall (`crds.keep`) |
+
 **`kube-prometheus-stack` never auto-merges, even patch/digest** — a chart
 release can silently bump a sub-component to a broken image without a major
 version bump (this happened with `prometheus-operator` v0.95.x never
