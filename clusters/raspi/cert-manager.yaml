@@ -1,6 +1,5 @@
-# cert-manager config (ClusterIssuer + shared SAN Certificate). cert-manager
-# itself is still installed from the static release manifest, see
-# infrastructure/cert-manager/README.md.
+# cert-manager config (ClusterIssuer + shared SAN Certificate). The controller
+# itself is the HelmRelease in Kustomization `cert-manager-controller`.
 # Variables (PUBLIC_DOMAIN, ACME_EMAIL) come from the SOPS-encrypted
 # cluster-vars Secret — strict substitution: an undefined ${VAR} fails the run.
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -17,6 +16,7 @@ spec:
     name: flux-system
   dependsOn:
     - name: cluster-vars
+    - name: cert-manager-controller
   postBuild:
     substituteFrom:
       - kind: Secret
