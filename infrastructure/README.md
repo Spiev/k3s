@@ -6,6 +6,7 @@ Unlike `apps/`, these are not user-facing services but the building blocks every
 
 ```
 infrastructure/
+  cert-manager/     ← ClusterIssuer + shared SAN Certificate homelab-tls (cert-manager itself: static manifest, see README)
   cluster-vars/     ← cluster-specific variables (IPs, domains) — SOPS encrypted
   flux/             ← kustomize-controller patch to enable SOPS decryption
   metallb/          ← LoadBalancer IP pool for bare-metal services
@@ -16,6 +17,6 @@ infrastructure/
 
 ## Deployment order
 
-Flux deploys `cluster-vars` first (no dependencies), then `infrastructure` (depends on `cluster-vars`). This ensures cluster-specific variables are available as substitution inputs before Traefik config is applied.
+Flux deploys `cluster-vars` first (no dependencies), then `infrastructure` and `cert-manager` (both depend on `cluster-vars`). This ensures cluster-specific variables are available as substitution inputs before Traefik config is applied.
 
 See `clusters/raspi/infrastructure.yaml` and `clusters/raspi/cluster-vars.yaml` for the Flux Kustomization definitions.

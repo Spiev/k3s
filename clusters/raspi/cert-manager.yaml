@@ -1,0 +1,23 @@
+# cert-manager config (ClusterIssuer + shared SAN Certificate). cert-manager
+# itself is still installed from the static release manifest, see
+# infrastructure/cert-manager/README.md.
+# Variables (PUBLIC_DOMAIN, ACME_EMAIL) come from the SOPS-encrypted
+# cluster-vars Secret — strict substitution: an undefined ${VAR} fails the run.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./infrastructure/cert-manager
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: cluster-vars
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: cluster-vars

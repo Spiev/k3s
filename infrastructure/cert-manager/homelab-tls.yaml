@@ -1,0 +1,30 @@
+# One shared SAN certificate for ALL public hostnames (by design: no wildcard,
+# no per-host certs). Served by Traefik as its default certificate, see
+# infrastructure/traefik/traefik-tlsstore.yaml. New public hostname -> add it
+# here. ${PUBLIC_DOMAIN} is substituted by Flux from the SOPS-encrypted
+# cluster-vars, so the domain never appears in this public repo.
+# prune disabled: removing this file from git must not delete the certificate
+# (that would break TLS for every public service).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homelab-tls
+  namespace: kube-system
+  labels:
+    app: cert-manager
+    managed-by: flux
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  secretName: homelab-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  privateKey:
+    rotationPolicy: Always
+  dnsNames:
+    - files.${PUBLIC_DOMAIN}
+    - ha.${PUBLIC_DOMAIN}
+    - paperless.${PUBLIC_DOMAIN}
+    - photos.${PUBLIC_DOMAIN}
+    - rss.${PUBLIC_DOMAIN}
