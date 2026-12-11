@@ -3,6 +3,8 @@
 # the stack already has: kube-state-metrics, node-exporter, Traefik
 # ServiceMonitor, Flux PodMonitor, mixin ALERTS. No new exporter.
 # Sidecar pickup: label grafana_dashboard=1 (chart default searchNamespace: ALL).
+# local-path PVC fill is NOT a tile: kubelet volume stats report the node disk
+# for every PVC (no quota), so it duplicated the Disk panel.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -253,7 +255,7 @@ data:
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "Mixin defaultRules still evaluate even without Alertmanager routing. Watchdog is always firing by design and is excluded. On a Pi without app resource requests this tile can stay yellow \u2014 that is mixin noise, not necessarily a real outage.",
+          "description": "warning/critical mixin alerts only. Watchdog, InfoInhibitor, CPUThrottlingHigh (info), and k3s-embedded control-plane KubeControllerManager/Scheduler/Proxy Down are excluded \u2014 those are false positives on k3s.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -311,7 +313,7 @@ data:
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "count(ALERTS{alertstate=\"firing\",alertname!~\"Watchdog|InfoInhibitor\"}) or vector(0)",
+              "expr": "count(ALERTS{alertstate=\"firing\",severity=~\"warning|critical\",alertname!~\"Watchdog|InfoInhibitor|KubeControllerManagerDown|KubeSchedulerDown|KubeProxyDown\"}) or vector(0)",
               "instant": true,
               "legendFormat": "firing",
               "range": false,
@@ -564,76 +566,7 @@ data:
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "Number of persistent volumes above 80 % used. Drill-down: Kubernetes / Persistent Volumes mixin dashboard.",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "thresholds"
-              },
-              "decimals": 0,
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green",
-                    "value": null
-                  },
-                  {
-                    "color": "red",
-                    "value": 1
-                  }
-                ]
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 5,
-            "w": 8,
-            "x": 0,
-            "y": 13
-          },
-          "id": 10,
-          "options": {
-            "colorMode": "background",
-            "graphMode": "none",
-            "justifyMode": "center",
-            "orientation": "auto",
-            "reduceOptions": {
-              "calcs": [
-                "lastNotNull"
-              ],
-              "fields": "",
-              "values": false
-            },
-            "textMode": "auto",
-            "wideLayout": true
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "count((kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes) > 0.80) or vector(0)",
-              "instant": true,
-              "legendFormat": "pvcs",
-              "range": false,
-              "refId": "A"
-            }
-          ],
-          "title": "PVCs > 80%",
-          "type": "stat"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "HTTP 5xx rate at Traefik services (same metric family as the Traefik dashboard). Yellow > 0.01/s, red > 0.1/s.",
+          "description": "HTTP 5xx rate at Traefik services. Yellow > 0.1/s (~6/min), red > 1/s. Scanner noise on a public homelab stays green.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -650,11 +583,11 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 0.01
+                    "value": 0.1
                   },
                   {
                     "color": "red",
-                    "value": 0.1
+                    "value": 1
                   }
                 ]
               },
@@ -664,8 +597,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 8,
-            "x": 8,
+            "w": 12,
+            "x": 0,
             "y": 13
           },
           "id": 11,
@@ -733,8 +666,8 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 8,
-            "x": 16,
+            "w": 12,
+            "x": 12,
             "y": 13
           },
           "id": 12,
