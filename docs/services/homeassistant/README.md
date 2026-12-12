@@ -19,7 +19,7 @@ apps/homeassistant/
 
 | Component | Notes |
 |---|---|
-| Home Assistant | `hostNetwork` (LAN/mDNS, HomeKit), privileged for Zigbee dongle `/dev/ttyACM0` |
+| Home Assistant | `hostNetwork` (LAN/mDNS, Chromecast/HomeKit); Zigbee via hostPath CharDevice (not privileged) |
 | Mosquitto | `LoadBalancer` on 1883/9001 for external MQTT clients; HA uses the in-cluster service |
 | Matter-Hub | `hostNetwork`, needs HA token from SOPS secret |
 
