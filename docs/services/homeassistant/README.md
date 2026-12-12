@@ -19,7 +19,7 @@ apps/homeassistant/
 
 | Component | Notes |
 |---|---|
-| Home Assistant | `hostNetwork` (LAN/mDNS, Chromecast/HomeKit); Zigbee via hostPath CharDevice (not privileged) |
+| Home Assistant | `hostNetwork` (LAN/mDNS, Chromecast/HomeKit). Zigbee hostPath CharDevice plus `privileged` — without privileged, cgroup blocks `/dev/ttyACM0` (EPERM) |
 | Mosquitto | `LoadBalancer` on 1883/9001 for external MQTT clients; HA uses the in-cluster service |
 | Matter-Hub | `hostNetwork`, needs HA token from SOPS secret |
 

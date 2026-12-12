@@ -5,8 +5,9 @@
 # Networking: HA + matter-hub use hostNetwork (like docker network_mode: host) so
 # they see the LAN / mDNS directly (mDNS/SSDP/Chromecast; Flannel does not carry
 # multicast). dnsPolicy ClusterFirstWithHostNet lets them still resolve cluster
-# services (mosquitto). Zigbee dongle via hostPath CharDevice on k3s-a1 — serial
-# passthrough is enough, privileged is not required.
+# services (mosquitto). Zigbee dongle via hostPath CharDevice on k3s-a1.
+# privileged is required: hostPath is not Docker --device; without it the cgroup
+# v2 device filter returns EPERM on /dev/ttyACM0 and ZHA never comes up.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -72,7 +73,7 @@ spec:
         - name: homeassistant
           image: homeassistant/home-assistant:2026.12.2@sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d
           securityContext:
-            privileged: false
+            privileged: true
           volumeMounts:
             - { name: config, mountPath: /config }
             - { name: zigbee, mountPath: /dev/ttyACM0 }
