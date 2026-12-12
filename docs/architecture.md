@@ -9,7 +9,7 @@
 | Raspi 5 "new" | `k3s` | Control Plane (Server-Node) | 8 GB | 4 TB |
 | Raspi 5 "old" | `k3s-a1` | Agent-Node — all workloads | 8 GB | 2 TB |
 
-Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`k3s`) runs only the control plane and Traefik — pinned there via `nodeSelector` so `externalTrafficPolicy: Local` preserves the real client IP (see `infrastructure/traefik/traefik-config.yaml`). Every application workload, including Immich, runs on the Agent-Node (`k3s-a1`) — this differs from the original plan (see [Immich Migration](services/immich.md)), which assumed Immich would stay on the Server-Node for storage locality; in practice it was migrated onto the Agent-Node with the rest of the fleet instead.
+Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`k3s`) runs the control plane. Traefik is pinned to the Agent-Node (`k3s-a1`) via `nodeSelector` so `externalTrafficPolicy: Local` preserves the real client IP (see `infrastructure/traefik/traefik-config.yaml`) — the Fritzbox forwards :80/:443 there. Every application workload, including Immich, also runs on `k3s-a1`.
 
 ---
 
@@ -19,7 +19,7 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                            Internet
                                │
                         ┌──────▼──────┐
-                        │   Router    │  Port 80/443 forwarded directly to k3s
+                        │   Router    │  Port 80/443 forwarded to k3s-a1
                         └──────┬──────┘
                                │
                ┌───────────────▼──────────────────────────────────────┐
@@ -29,10 +29,11 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                │  │  Server-Node (k3s)  │  │  Agent-Node (k3s-a1) │   │
                │  │  4 TB NVMe          │  │  2 TB NVMe           │   │
                │  │                     │  │                      │   │
-               │  │  Control Plane      │  │  [immich] (1.5 TB)   │   │
-               │  │  Traefik (Ingress)  │  │  [pihole] (DNS)      │   │
-               │  │  CoreDNS            │  │  [freshrss]          │   │
-               │  │  cert-manager       │  │  [seafile]           │   │
+               │  │  Control Plane      │  │  Traefik (Ingress)   │   │
+               │  │  CoreDNS            │  │  [immich] (1.5 TB)   │   │
+               │  │  cert-manager       │  │  [pihole] (DNS)      │   │
+               │  │                     │  │  [freshrss]          │   │
+               │  │                     │  │  [seafile]           │   │
                │  │                     │  │  [paperless]         │   │
                │  │                     │  │  [teslamate]         │   │
                │  │                     │  │  [homeassistant] ←┐  │   │
@@ -46,7 +47,7 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                                             plugged into Agent-Node
 ```
 
-There is no Docker Compose homelab anymore, and no separate nginx edge proxy — that migration is complete. Traefik on the Server-Node is the single internet-facing entry point.
+There is no Docker Compose homelab anymore, and no separate nginx edge proxy — that migration is complete. Traefik on the Agent-Node is the single internet-facing entry point.
 
 ---
 
@@ -56,7 +57,7 @@ There is no Docker Compose homelab anymore, and no separate nginx edge proxy —
 Browser: https://<service>.example.com
          │
          ▼
-    Router (Fritzbox) → forwards 80/443 directly → Traefik (Server-Node k3s)
+    Router (Fritzbox) → forwards 80/443 → Traefik (Agent-Node k3s-a1)
          │  TLS termination (one shared Let's Encrypt SAN cert homelab-tls for
          │  all public hostnames, issued + renewed by cert-manager, Traefik
          │  default cert; see infrastructure/cert-manager/README.md)
@@ -66,9 +67,8 @@ Browser: https://<service>.example.com
     Service (ClusterIP, cluster-internal)
          │
          ▼
-    Pod (scheduled on whichever node the workload runs on — almost
-         always the Agent-Node; only Traefik/control-plane pin to the
-         Server-Node)
+    Pod (scheduled on the Agent-Node; only the control plane pins to
+         the Server-Node)
          │
          ▼
     PVC → local-path volume → NVMe (on whichever node the pod lives on)
@@ -117,7 +117,7 @@ Secrets are encrypted with SOPS + age and committed as `*.sops.yaml` files. Flux
 | Component | Type | Purpose | Where |
 |---|---|---|---|
 | k3s | Kubernetes distribution | Cluster orchestration | Both Raspi 5 nodes |
-| Traefik | Ingress Controller | Internet-facing entry point, TLS, rate limiting, security headers | k3s built-in, pinned to Server-Node |
+| Traefik | Ingress Controller | Internet-facing entry point, TLS, rate limiting, security headers | k3s built-in, pinned to Agent-Node (`k3s-a1`) |
 | CoreDNS | DNS | Cluster-internal DNS | k3s built-in |
 | Flannel | CNI | Pod networking | k3s built-in |
 | MetalLB | Load Balancer | External IPs for services on bare metal (replaces k3s ServiceLB) | Installed via kubectl |
