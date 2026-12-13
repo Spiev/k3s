@@ -15,3 +15,6 @@ scripts/.credentials
 ansible/inventory/hosts.yml
 ansible/host_vars/
 .hermes/
+
+# Live LAN IPs (ULA extra Service etc.) — not public
+.local/
