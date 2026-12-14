@@ -4,8 +4,9 @@
 # Rolled out via Flux's Helm-controller (already bootstrapped, previously
 # unused — see HelmRepository/HelmRelease below), not a manual `helm install`.
 #
-# v1 scope: dashboards only, no Alertmanager routing configured, no
-# app-specific exporters (ServiceMonitors) — see ADR sub-decisions 4 and 7.
+# Alertmanager routes warning/critical to Telegram (SOPS secret
+# alertmanager-telegram). chat_id via valuesFrom, not plaintext values.
+# App-specific exporters still out of scope — ADR sub-decision 7.
 ---
 apiVersion: v1
 kind: Namespace
@@ -48,6 +49,13 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  valuesFrom:
+    # Secret is SOPS-decrypted in this same Kustomization. Do not use
+    # postBuild.substituteFrom on monitoring — Grafana dashboards use ${DS_*}.
+    - kind: Secret
+      name: alertmanager-telegram
+      valuesKey: chat_id
+      targetPath: alertmanager.config.receivers[1].telegram_configs[0].chat_id
   values:
     # k3s embeds scheduler/controller-manager/proxy/etcd in the k3s binary.
     # Upstream mixin expects separate scrape targets → Kube*Down fires forever.
@@ -125,8 +133,30 @@ spec:
               resources:
                 requests:
                   storage: 1Gi
-      # v1: no custom routes/receivers — default config only, nothing wired to
-      # a notification channel yet (see ADR sub-decision 4).
+        secrets:
+          - alertmanager-telegram
+      config:
+        global:
+          resolve_timeout: 5m
+        route:
+          receiver: blackhole
+          group_by: ["alertname"]
+          group_wait: 30s
+          group_interval: 5m
+          repeat_interval: 12h
+          routes:
+            - receiver: telegram
+              matchers:
+                - 'severity =~ "warning|critical"'
+        receivers:
+          - name: blackhole
+          - name: telegram
+            telegram_configs:
+              - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot_token
+                # Overwritten by valuesFrom (Secret alertmanager-telegram/chat_id).
+                chat_id: 0
+                parse_mode: HTML
+                send_resolved: true
 
     grafana:
       nodeSelector:

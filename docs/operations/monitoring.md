@@ -172,4 +172,31 @@ k3s does not expose kube-scheduler / controller-manager / kube-proxy / etcd as s
 
 ---
 
+## 4. Alertmanager → Telegram
+
+Prometheus → Alertmanager → dedicated Telegram bot (not Grafana Alerting, not Hermes). Live once this is on `main` (Flux `monitoring`).
+
+**Route:** only `severity =~ "warning|critical"`. Watchdog / InfoInhibitor stay on `blackhole`. Token from `bot_token_file`; `chat_id` via HelmRelease `valuesFrom` on Secret `alertmanager-telegram` (no chat id in Helm YAML, no `substituteFrom` on this Kustomization — Grafana dashboards use `${DS_*}`).
+
+### Secret (SOPS)
+
+```bash
+cd infrastructure/monitoring
+cp alertmanager-telegram.yaml.example alertmanager-telegram.sops.yaml
+# fill bot_token + chat_id, then:
+sops --encrypt --in-place alertmanager-telegram.sops.yaml
+```
+
+File must be named `*.sops.yaml` **before** encrypt (repo `.sops.yaml` `path_regex`). Commit only the encrypted file; plaintext `alertmanager-telegram.yaml` is gitignored.
+
+### After it is live
+
+- Cluster Health **Alerts firing** = warning/critical that would page.
+- Test: dummy `PrometheusRule` with `severity: warning`, or Alertmanager UI (port-forward 9093).
+- Hermes stays the interactive bot; this bot is firehose-only.
+- Rotate: `sops infrastructure/monitoring/alertmanager-telegram.sops.yaml` (YubiKey).
+
+---
+
 ## Next: [Backup & Restore](./backup-restore.md)
+

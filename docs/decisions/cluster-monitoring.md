@@ -139,3 +139,13 @@ fill level and restart-count history — directly closing the gap above.
   rollout are committed to this public repo — the Grafana admin credential is
   a SOPS-encrypted Secret, and only the generic `values.yaml` + this ADR are
   plaintext in Git.
+
+---
+
+## Update 2026-12-14 — Telegram receiver
+
+Sub-decision 4 follow-up: Alertmanager sends `warning`/`critical` to a dedicated
+Telegram bot. Secret `alertmanager-telegram` (SOPS) holds `bot_token` + `chat_id`;
+the HelmRelease injects `chat_id` via `valuesFrom`. Watchdog stays silent.
+HA/MQTT automations and UptimeRobot are unchanged. Thresholds are still the
+chart mixin defaults (minus the disabled k3s-false-positive groups).

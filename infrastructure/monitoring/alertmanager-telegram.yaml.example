@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: alertmanager-telegram
+  namespace: monitoring
+  labels:
+    app: kube-prometheus-stack
+type: Opaque
+stringData:
+  # From @BotFather. Dedicated bot (not Hermes) — alerts must not share that token.
+  bot_token: "YOUR_TELEGRAM_BOT_TOKEN"
+  # Numeric chat id (user or group). Get it after /start: Telegram getUpdates.
+  chat_id: "YOUR_TELEGRAM_CHAT_ID"

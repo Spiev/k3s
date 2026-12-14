@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: alertmanager-telegram
+    namespace: monitoring
+    labels:
+        app: kube-prometheus-stack
+type: Opaque
+stringData:
+    #ENC[AES256_GCM,data:7U0wmHDzwdA3s/CgMlsub4skf1AA3DsG8tueBF5/3YjGnOdPH9z4MGF/+EOLSMwQmKjPJkYm4iC0bd3ypqMohOaDwoWLlQZzv0ZYEYdNVDvFIw==,iv:GmpKAp8OMgPlZG26ZQs+FytIwnpm14h+SDFW+jfaGHg=,tag:/8qbgI4BAml5k5YUn99apQ==,type:comment]
+    bot_token: ENC[AES256_GCM,data:qQfuWmmgPaYEXE9yGbha3B42k4L1SZTGsjCgDB7CoTISlNZ+54XGyYoGRSo50Q==,iv:xmY14x9Tx8H06VYP+msUG/qwfmAnskgiZ81pAL/UxoM=,tag:zthdCUk3qjqjEgWtOdAsjw==,type:str]
+    #ENC[AES256_GCM,data:F/0zqrsOdQ7A4ZHQ98NFwWsXnA0eBRta1tQ2Hws0uo6R6UbKWRbj/YnWeequK9IWpqbATehxLEEEDqdd5IfQ5dLNjzZ1yLshboaY,iv:Ko/J6NOVurnOcckLiDteImH6we3/lh5SYWbpOkOT46Q=,tag:vGxv2sVYtfN6oJ9Tyh7qSA==,type:comment]
+    chat_id: ENC[AES256_GCM,data:WwAlkEZR9JtMBA==,iv:H4xa79abU+kuEAsTSVL5G1aHqyhOFVtAuxJwvgu3fWg=,tag:Bn9V/Jvx3WdxYrIfTWwHpg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHBpdi1wMjU2IDRlUFVMdyBBMmMzdy9w
+            N3VGSk5sQmhhb0dGQVg4ME5Ra0gyLzlKdGRIdFllOHlBUGMrTQpERE9xWDZMWEIz
+            R1VQQUk4c0Z1SFpua292bC8wQ0FhT0hlZXZISll6SFFvCi0tLSByK2lwK2l4cDNZ
+            M2FMRVl3RE1iUGhLek83RWFBTXRLNXE0dE1nREl0TXVJCjhYJMy0zkFPXdtFVB6e
+            SlSkEk3+y6c+QqycCBaUIa4IP9f2uaSwJSU4Fd4mhyvylKRib1qhSSiPYxOaHlx1
+            /AY=
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1yubikey1qvj2qyvcuk9a5h4mnw5g2kx29ar6r76jxf70z7p6ueywvs5x5pjy6veqz6s
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBEbkdySUliQ2VnNDkwOVA0
+            MFQ1cEhBeGVnK1VSd2kyeWtQYXlOUjdoK2tjClZXWS9ISnRMbEI4NTdFQ2RhbDJM
+            MnM3MkFOeVUwdGZDK2krM2NiUUVKTzQKLS0tIFBFVUtmeG1UK25GZDZPUjNERUZJ
+            WG9yNUowT0UzUVRCbTNscjZrZGJJdGsKWC9RhiQupdICZozDjPQ8ZT7PUnsSifKg
+            FEpCqia4Kr+8hQTXMUMbCF5dwq2tiWmhWptVAVanE01KYURHO9hOSA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1k7zs63jjpdchkw83achsfhpuhssk27s5rakwwkdnge5apgdsdy7q7fpy84
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-14T16:10:48Z"
+    mac: ENC[AES256_GCM,data:x9OpmpcfuD5iaBPYNAydTz9MOwJ3lMVNUVrqxiHzVJ24NrNcNVQds8+z9oUCjfQopyvd6Xn1nvSN58+BqRzfnMMmCH3LJCm95xsypgqBFTP0YbufNFh7tX2CnNP4o8e/G7FeURS4tdCEuL95V3viWg4Yar9nB1W9ca5dmJ2xHIM=,iv:6DnxA6aYEOAOm0cyXGt60B5R25C+k7jFCPfFEvak7ug=,tag:IgC6X13NaB89a2L0X4efLQ==,type:str]
+    version: 3.13.3

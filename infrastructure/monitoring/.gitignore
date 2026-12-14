@@ -1,2 +1,3 @@
 grafana-admin-secret.yaml
 grafana-ingress.yaml
+alertmanager-telegram.yaml
