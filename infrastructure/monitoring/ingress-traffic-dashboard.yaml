@@ -411,7 +411,7 @@ data:
           "id": 9,
           "type": "table",
           "title": "Who transferred how much (to client)",
-          "description": "Sum of Traefik DownstreamContentSize per client IP and host in the selected range. One person on IPv6 privacy / Cloudflare = many rows. 10.42/fd42 are dropped at scrape (in-cluster).",
+          "description": "Sum of bytes Traefik sent to each client IP + host. Traefik logs IPs only, not PTR/FQDN. Click an IP for a public lookup. IPv6 privacy / Cloudflare = many rows per person. In-cluster 10.42/fd42 dropped at scrape.",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
@@ -445,6 +445,16 @@ data:
                   {
                     "id": "unit",
                     "value": "short"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Lookup ${__value.text}",
+                        "url": "https://ipinfo.io/${__value.text}",
+                        "targetBlank": true
+                      }
+                    ]
                   }
                 ]
               },
