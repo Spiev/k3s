@@ -411,7 +411,7 @@ data:
           "id": 9,
           "type": "table",
           "title": "Who transferred how much (to client)",
-          "description": "Sum of bytes Traefik sent to each client IP + host. Traefik logs IPs only, not PTR/FQDN. Click an IP for a public lookup. IPv6 privacy / Cloudflare = many rows per person. In-cluster 10.42/fd42 dropped at scrape.",
+          "description": "Downloader IP (Traefik ClientHost) × Host × bytes Traefik sent. Prometheus Download above has no client IP. Cluster CIDR (10.42/10.43/fd42/fd43) excluded here. Click an IP for ipinfo. Filter the Host column for a single site. IPv6 privacy / CDN = many rows per person.",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
@@ -511,7 +511,7 @@ data:
               "editorMode": "code",
               "queryType": "instant",
               "refId": "A",
-              "expr": "topk(30, sum by (ClientHost, RequestHost) (sum_over_time({job=\"traefik\"} | json | unwrap DownstreamContentSize [$__range])))",
+              "expr": "topk(30, sum by (ClientHost, RequestHost) (sum_over_time({job=\"traefik\"} | json | ClientHost !~ \"(10[.]42[.]|10[.]43[.]|fd42:|fd43:)\" | unwrap DownstreamContentSize [$__range])))",
               "legendFormat": "",
               "instant": true
             }
