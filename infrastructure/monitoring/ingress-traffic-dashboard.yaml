@@ -107,7 +107,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "To client",
+          "title": "Download",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -168,7 +168,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "From client",
+          "title": "Upload",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -285,7 +285,7 @@ data:
         {
           "id": 6,
           "type": "timeseries",
-          "title": "To client (bytes / s)",
+          "title": "Download (bytes / s)",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -341,7 +341,7 @@ data:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "From client (bytes / s)",
+          "title": "Upload (bytes / s)",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -410,7 +410,7 @@ data:
         {
           "id": 9,
           "type": "timeseries",
-          "title": "Top clients by bytes to client",
+          "title": "Top downloaders",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
@@ -467,7 +467,7 @@ data:
         {
           "id": 10,
           "type": "logs",
-          "title": "Large replies to client (>10 MiB)",
+          "title": "Large responses (>10 MiB)",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
