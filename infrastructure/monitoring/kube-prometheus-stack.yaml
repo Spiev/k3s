@@ -49,6 +49,26 @@ spec:
     remediation:
       retries: 3
   values:
+    # k3s embeds scheduler/controller-manager/proxy/etcd in the k3s binary.
+    # Upstream mixin expects separate scrape targets → Kube*Down fires forever.
+    # Keep kubelet + apiserver. Watchdog stays (dead-man's switch).
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeProxy:
+      enabled: false
+    kubeEtcd:
+      enabled: false
+    defaultRules:
+      rules:
+        kubeControllerManager: false
+        kubeSchedulerAlerting: false
+        kubeProxy: false
+        etcd: false
+      disabled:
+        # Pi + tight container limits; info-level, not actionable here.
+        CPUThrottlingHigh: true
     # --- Placement: pin everything except node-exporter to the Server-Node ---
     # (same pattern as Traefik in infrastructure/traefik/traefik-config.yaml).
     # node-exporter is a DaemonSet and deliberately NOT pinned — it must run on
