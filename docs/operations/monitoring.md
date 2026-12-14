@@ -172,65 +172,29 @@ k3s does not expose kube-scheduler / controller-manager / kube-proxy / etcd as s
 
 ---
 
-## 4. Alertmanager → Telegram (prepared, not enabled)
+## 4. Alertmanager → Telegram
 
-Alertmanager already runs in the stack. It has **no receiver** yet. Plug-in is Prometheus → Alertmanager → Telegram (not Grafana Alerting, not Hermes).
+Prometheus → Alertmanager → dedicated Telegram bot (not Grafana Alerting, not Hermes). Live once this is on `main` (Flux `monitoring`).
 
-### What you do once (Telegram)
+**Route:** only `severity =~ "warning|critical"`. Watchdog / InfoInhibitor stay on `blackhole`. Token from `bot_token_file`; `chat_id` via HelmRelease `valuesFrom` on Secret `alertmanager-telegram` (no chat id in Helm YAML, no `substituteFrom` on this Kustomization — Grafana dashboards use `${DS_*}`).
 
-1. Talk to [@BotFather](https://t.me/BotFather) → `/newbot` (name e.g. `k3s-alerts`). **Do not reuse the Hermes bot token** — different blast radius, alerts must not land in the agent session.
-2. `/start` the new bot from your phone (or add it to a private group).
-3. Chat id: `curl -sS "https://api.telegram.org/bot<TOKEN>/getUpdates"` → `message.chat.id` (user) or `message.chat.id` negative for a group.
-
-### What lands in Git (SOPS)
+### Secret (SOPS)
 
 ```bash
 cd infrastructure/monitoring
-cp alertmanager-telegram.yaml.example alertmanager-telegram.yaml
-# fill bot_token + chat_id
-sops --encrypt --in-place alertmanager-telegram.yaml
-mv alertmanager-telegram.yaml alertmanager-telegram.sops.yaml
+cp alertmanager-telegram.yaml.example alertmanager-telegram.sops.yaml
+# fill bot_token + chat_id, then:
+sops --encrypt --in-place alertmanager-telegram.sops.yaml
 ```
 
-Add `TELEGRAM_ALERT_CHAT_ID` to `infrastructure/cluster-vars/cluster-vars.sops.yaml` (same numeric id; SOPS/YubiKey). Then Flux `monitoring` Kustomization needs `postBuild.substituteFrom` on `cluster-vars` (same pattern as `cert-manager`).
-
-### What lands in Helm (`kube-prometheus-stack.yaml`)
-
-Mount the secret and route **only** `severity=~"warning|critical"` (Watchdog / InfoInhibitor stay silent):
-
-```yaml
-alertmanager:
-  alertmanagerSpec:
-    secrets:
-      - alertmanager-telegram
-  config:
-    route:
-      receiver: blackhole
-      group_by: ["alertname"]
-      group_wait: 30s
-      group_interval: 5m
-      repeat_interval: 12h
-      routes:
-        - receiver: telegram
-          matchers:
-            - severity =~ "warning|critical"
-    receivers:
-      - name: blackhole
-      - name: telegram
-        telegram_configs:
-          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot_token
-            chat_id: ${TELEGRAM_ALERT_CHAT_ID}
-            parse_mode: HTML
-            disable_notifications: false
-```
-
-`${TELEGRAM_ALERT_CHAT_ID}` is substituted by Flux **before** apply — do not commit a real chat id. Enable this block only after the SOPS secret and cluster-vars key exist, otherwise Alertmanager will fail to start.
+File must be named `*.sops.yaml` **before** encrypt (repo `.sops.yaml` `path_regex`). Commit only the encrypted file; plaintext `alertmanager-telegram.yaml` is gitignored.
 
 ### After it is live
 
 - Cluster Health **Alerts firing** = warning/critical that would page.
-- Test: temporarily fire a dummy `PrometheusRule` with `severity: warning`, or use Alertmanager UI (port-forward 9093) → Silence / Status.
+- Test: dummy `PrometheusRule` with `severity: warning`, or Alertmanager UI (port-forward 9093).
 - Hermes stays the interactive bot; this bot is firehose-only.
+- Rotate: `sops infrastructure/monitoring/alertmanager-telegram.sops.yaml` (YubiKey).
 
 ---
 
