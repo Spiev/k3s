@@ -88,6 +88,7 @@ spec:
               expressions = {
                 status = "DownstreamStatus",
                 method = "RequestMethod",
+                client = "ClientHost",
               }
             }
 
@@ -95,6 +96,13 @@ spec:
               source              = "status"
               expression          = "^$"
               drop_counter_reason = "not_json_access_log"
+            }
+
+            # Flannel/Service CIDR (public k3s defaults). Not LAN/WAN.
+            stage.drop {
+              source              = "client"
+              expression          = "^(10\\.42\\.|10\\.43\\.|fd42:|fd43:)"
+              drop_counter_reason = "cluster_cidr"
             }
 
             stage.static_labels {

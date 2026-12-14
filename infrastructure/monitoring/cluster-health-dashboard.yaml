@@ -848,7 +848,7 @@ data:
             "type": "loki",
             "uid": "loki"
           },
-          "description": "P0+P1 over 15m: edge 5xx/401/403/429 (excludes Flannel/Service CIDR). Scanner 404s are not in this tile. Click for Ingress logs.",
+          "description": "P0+P1 over 15m: 5xx except 501, plus 401/403/429. Cluster CIDR dropped at scrape. Grafana 501 quotas noise excluded. Click for Ingress logs.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -875,7 +875,7 @@ data:
                   },
                   {
                     "color": "yellow",
-                    "value": 1
+                    "value": 5
                   },
                   {
                     "color": "red",
@@ -924,7 +924,7 @@ data:
                 "uid": "loki"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m])) or sum(count_over_time({job=\"traefik\"}[15m]) * 0)",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"500|502|503|504|401|403|429\"}[15m])) or sum(count_over_time({job=\"traefik\"}[15m]) * 0)",
               "queryType": "instant",
               "legendFormat": "p0p1",
               "refId": "A"

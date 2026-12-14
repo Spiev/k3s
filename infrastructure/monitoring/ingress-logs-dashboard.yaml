@@ -107,7 +107,7 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"500|502|503|504\"}[15m]))",
               "queryType": "instant",
               "refId": "A"
             }
@@ -188,7 +188,7 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=~\"401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"401|403|429\"}[15m]))",
               "queryType": "instant",
               "refId": "A"
             }
@@ -265,7 +265,7 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=\"404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
+              "expr": "sum(count_over_time({job=\"traefik\", status=\"404\"}[15m]))",
               "queryType": "instant",
               "refId": "A"
             }
@@ -319,7 +319,7 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "sum by (status) (count_over_time({job=\"traefik\", status=~\"5..|401|403|429|404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [$__auto]))",
+              "expr": "sum by (status) (count_over_time({job=\"traefik\", status=~\"500|502|503|504|401|403|429|404\"}[$__auto]))",
               "legendFormat": "{{status}}",
               "queryType": "range",
               "refId": "A"
@@ -356,7 +356,7 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "{job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\"",
+              "expr": "{job=\"traefik\", status=~\"500|502|503|504|401|403|429\"}",
               "queryType": "range",
               "refId": "A"
             }
@@ -401,7 +401,7 @@ data:
                     "uid": "${DS_LOKI}"
                   },
                   "editorMode": "code",
-                  "expr": "{job=\"traefik\", status=\"404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\"",
+                  "expr": "{job=\"traefik\", status=\"404\"}",
                   "queryType": "range",
                   "refId": "A"
                 }
