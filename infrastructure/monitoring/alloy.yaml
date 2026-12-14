@@ -98,7 +98,7 @@ spec:
               drop_counter_reason = "not_json_access_log"
             }
 
-            # Flannel/Service CIDR (public k3s defaults). Not LAN/WAN.
+            // Flannel/Service CIDR (public k3s defaults). Not LAN/WAN.
             stage.drop {
               source              = "client"
               expression          = "(10[.]42[.]|10[.]43[.]|fd42:|fd43:)"
