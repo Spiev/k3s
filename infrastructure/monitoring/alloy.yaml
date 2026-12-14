@@ -1,7 +1,7 @@
 # Grafana Alloy — tail Traefik JSON access logs into Loki.
 # Deployment on the Server-Node; logs via Kubernetes API (Traefik stays on k3s-a1).
-# src=cluster vs edge is applied in LogQL (Flannel/Service CIDR), not here —
-# keeps this file free of Go templates (the Alloy chart may tpl the content).
+# Drops Flannel/Service CIDR at scrape. Dashboards also filter in LogQL
+# (Loki ^-anchors on extracted ClientHost do not match; unanchored [.] form).
 # See docs/decisions/loki-ingress-logs.md.
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
@@ -101,7 +101,7 @@ spec:
             # Flannel/Service CIDR (public k3s defaults). Not LAN/WAN.
             stage.drop {
               source              = "client"
-              expression          = "^(10\\.42\\.|10\\.43\\.|fd42:|fd43:)"
+              expression          = "(10[.]42[.]|10[.]43[.]|fd42:|fd43:)"
               drop_counter_reason = "cluster_cidr"
             }
 
