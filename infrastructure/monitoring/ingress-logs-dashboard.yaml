@@ -11,7 +11,9 @@ metadata:
 data:
   ingress-logs.json: |
     {
-      "annotations": { "list": [] },
+      "annotations": {
+        "list": []
+      },
       "editable": true,
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
@@ -21,46 +23,89 @@ data:
       "panels": [
         {
           "collapsed": false,
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
           "id": 1,
           "panels": [],
           "title": "P0 / P1 (5xx, 401/403/429) — edge, not cluster CIDR",
           "type": "row"
         },
         {
-          "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "description": "HTTP 5xx from clients outside Flannel/Service CIDR, last 15m.",
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "thresholds" },
+              "color": {
+                "mode": "thresholds"
+              },
               "decimals": 0,
-              "mappings": [{ "options": { "match": "null", "result": { "text": "0" } }, "type": "special" }],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "0"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "yellow", "value": 1 },
-                  { "color": "red", "value": 5 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 5
+                  }
                 ]
               },
               "unit": "short"
             },
             "overrides": []
           },
-          "gridPos": { "h": 5, "w": 8, "x": 0, "y": 1 },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 0,
+            "y": 1
+          },
           "id": 2,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
             "textMode": "auto",
             "wideLayout": true
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
               "editorMode": "code",
               "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
               "queryType": "instant",
@@ -71,39 +116,77 @@ data:
           "type": "stat"
         },
         {
-          "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "description": "401/403/429 from edge clients, last 15m.",
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "thresholds" },
+              "color": {
+                "mode": "thresholds"
+              },
               "decimals": 0,
-              "mappings": [{ "options": { "match": "null", "result": { "text": "0" } }, "type": "special" }],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "0"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "yellow", "value": 1 },
-                  { "color": "red", "value": 20 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
                 ]
               },
               "unit": "short"
             },
             "overrides": []
           },
-          "gridPos": { "h": 5, "w": 8, "x": 8, "y": 1 },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 8,
+            "y": 1
+          },
           "id": 3,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
             "textMode": "auto",
             "wideLayout": true
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
               "editorMode": "code",
               "expr": "sum(count_over_time({job=\"traefik\", status=~\"401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
               "queryType": "instant",
@@ -114,38 +197,73 @@ data:
           "type": "stat"
         },
         {
-          "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "description": "404 is scanner noise (P2). Count only, not the default Cluster Health tile.",
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "thresholds" },
+              "color": {
+                "mode": "thresholds"
+              },
               "decimals": 0,
-              "mappings": [{ "options": { "match": "null", "result": { "text": "0" } }, "type": "special" }],
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "0"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
-                  { "color": "green", "value": null },
-                  { "color": "blue", "value": 1 }
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "blue",
+                    "value": 1
+                  }
                 ]
               },
               "unit": "short"
             },
             "overrides": []
           },
-          "gridPos": { "h": 5, "w": 8, "x": 16, "y": 1 },
+          "gridPos": {
+            "h": 5,
+            "w": 8,
+            "x": 16,
+            "y": 1
+          },
           "id": 4,
           "options": {
             "colorMode": "background",
             "graphMode": "none",
             "justifyMode": "center",
             "orientation": "auto",
-            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
             "textMode": "auto",
             "wideLayout": true
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
               "editorMode": "code",
               "expr": "sum(count_over_time({job=\"traefik\", status=\"404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m]))",
               "queryType": "instant",
@@ -156,11 +274,16 @@ data:
           "type": "stat"
         },
         {
-          "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "description": "Edge status rates (excludes cluster CIDR).",
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
+              "color": {
+                "mode": "palette-classic"
+              },
               "custom": {
                 "drawStyle": "line",
                 "fillOpacity": 10,
@@ -172,15 +295,29 @@ data:
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 6 },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 6
+          },
           "id": 5,
           "options": {
-            "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true },
-            "tooltip": { "mode": "multi" }
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
               "editorMode": "code",
               "expr": "sum by (status) (count_over_time({job=\"traefik\", status=~\"5..|401|403|429|404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [$__auto]))",
               "legendFormat": "{{status}}",
@@ -192,9 +329,17 @@ data:
           "type": "timeseries"
         },
         {
-          "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
           "description": "P0+P1 log lines. ClientHost/path/UA are JSON fields.",
-          "gridPos": { "h": 12, "w": 24, "x": 0, "y": 14 },
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
           "id": 6,
           "options": {
             "dedupStrategy": "none",
@@ -206,7 +351,10 @@ data:
           },
           "targets": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
               "editorMode": "code",
               "expr": "{job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\"",
               "queryType": "range",
@@ -218,12 +366,25 @@ data:
         },
         {
           "collapsed": true,
-          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 26 },
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 26
+          },
           "id": 7,
           "panels": [
             {
-              "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
-              "gridPos": { "h": 12, "w": 24, "x": 0, "y": 27 },
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "gridPos": {
+                "h": 12,
+                "w": 24,
+                "x": 0,
+                "y": 27
+              },
               "id": 8,
               "options": {
                 "dedupStrategy": "signature",
@@ -235,7 +396,10 @@ data:
               },
               "targets": [
                 {
-                  "datasource": { "type": "loki", "uid": "${DS_LOKI}" },
+                  "datasource": {
+                    "type": "loki",
+                    "uid": "${DS_LOKI}"
+                  },
                   "editorMode": "code",
                   "expr": "{job=\"traefik\", status=\"404\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\"",
                   "queryType": "range",
@@ -252,7 +416,11 @@ data:
       ],
       "refresh": "30s",
       "schemaVersion": 38,
-      "tags": ["k3s", "ingress", "loki"],
+      "tags": [
+        "k3s",
+        "ingress",
+        "loki"
+      ],
       "templating": {
         "list": [
           {
@@ -265,11 +433,19 @@ data:
             "refresh": 1,
             "regex": "",
             "skipUrlSync": false,
-            "type": "datasource"
+            "type": "datasource",
+            "current": {
+              "selected": true,
+              "text": "Loki",
+              "value": "loki"
+            }
           }
         ]
       },
-      "time": { "from": "now-6h", "to": "now" },
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
       "timepicker": {},
       "timezone": "browser",
       "title": "Ingress logs",
