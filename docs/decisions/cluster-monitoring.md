@@ -133,6 +133,8 @@ fill level and restart-count history — directly closing the gap above.
 - Prometheus/Grafana/Alertmanager data is excluded from Restic backups —
   reproducible via Flux re-reconcile against `values.yaml`, not treated as
   durable data.
+- Traefik access-log history is a separate layer (Loki); see
+  [loki-ingress-logs](loki-ingress-logs.md).
 - No credentials, dashboards with real data, or real IPs/domains from this
   rollout are committed to this public repo — the Grafana admin credential is
   a SOPS-encrypted Secret, and only the generic `values.yaml` + this ADR are

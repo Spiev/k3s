@@ -1,0 +1,120 @@
+# Grafana Alloy — tail Traefik JSON access logs into Loki.
+# Deployment on the Server-Node; logs via Kubernetes API (Traefik stays on k3s-a1).
+# src=cluster vs edge is applied in LogQL (Flannel/Service CIDR), not here —
+# keeps this file free of Go templates (the Alloy chart may tpl the content).
+# See docs/decisions/loki-ingress-logs.md.
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: alloy
+  namespace: monitoring
+  labels:
+    app: alloy
+spec:
+  interval: 30m
+  timeout: 10m
+  dependsOn:
+    - name: loki
+      namespace: monitoring
+  chart:
+    spec:
+      chart: alloy
+      version: "1.16.1"
+      sourceRef:
+        kind: HelmRepository
+        name: grafana
+        namespace: monitoring
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    controller:
+      type: deployment
+      replicas: 1
+      nodeSelector:
+        kubernetes.io/hostname: k3s
+    alloy:
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+      mounts:
+        varlog: false
+        dockercontainers: false
+      configMap:
+        content: |-
+          logging {
+            level  = "warn"
+            format = "logfmt"
+          }
+
+          discovery.kubernetes "pods" {
+            role = "pod"
+
+            namespaces {
+              names = ["kube-system"]
+            }
+
+            selectors {
+              role  = "pod"
+              label = "app.kubernetes.io/name=traefik"
+            }
+          }
+
+          discovery.relabel "traefik" {
+            targets = discovery.kubernetes.pods.targets
+
+            rule {
+              source_labels = ["__meta_kubernetes_pod_container_name"]
+              regex         = "traefik"
+              action        = "keep"
+            }
+          }
+
+          loki.source.kubernetes "traefik" {
+            targets    = discovery.relabel.traefik.output
+            forward_to = [loki.process.traefik.receiver]
+          }
+
+          loki.process "traefik" {
+            stage.json {
+              expressions = {
+                status = "DownstreamStatus",
+                method = "RequestMethod",
+              }
+            }
+
+            stage.drop {
+              source              = "status"
+              expression          = "^$"
+              drop_counter_reason = "not_json_access_log"
+            }
+
+            stage.static_labels {
+              values = {
+                job = "traefik",
+              }
+            }
+
+            stage.labels {
+              values = {
+                status = "status",
+                method = "method",
+              }
+            }
+
+            forward_to = [loki.write.default.receiver]
+          }
+
+          loki.write "default" {
+            endpoint {
+              url = "http://loki.monitoring.svc:3100/loki/api/v1/push"
+            }
+          }

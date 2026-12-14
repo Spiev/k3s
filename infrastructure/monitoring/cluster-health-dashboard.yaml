@@ -829,6 +829,115 @@ data:
               "targetBlank": true
             }
           ]
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 18
+          },
+          "id": 13,
+          "panels": [],
+          "title": "Ingress logs",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "description": "P0+P1 over 15m: edge 5xx/401/403/429 (excludes Flannel/Service CIDR). Scanner 404s are not in this tile. Click through to Ingress logs.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "decimals": 0,
+              "mappings": [
+                {
+                  "options": {
+                    "match": "null",
+                    "result": {
+                      "text": "0"
+                    }
+                  },
+                  "type": "special"
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
+                ]
+              },
+              "unit": "short",
+              "links": [
+                {
+                  "title": "Ingress logs",
+                  "url": "/d/ingress-logs",
+                  "targetBlank": true
+                }
+              ]
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 12,
+            "x": 0,
+            "y": 19
+          },
+          "id": 14,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "auto",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "auto",
+            "wideLayout": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "loki",
+                "uid": "${DS_LOKI}"
+              },
+              "editorMode": "code",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\.42\\.|10\\.43\\.|fd42:|fd43:)\" [15m]))",
+              "queryType": "instant",
+              "legendFormat": "p0p1",
+              "refId": "A"
+            }
+          ],
+          "title": "Ingress P0/P1",
+          "type": "stat",
+          "links": [
+            {
+              "title": "Ingress logs",
+              "url": "/d/ingress-logs",
+              "targetBlank": true
+            }
+          ]
         }
       ],
       "refresh": "30s",
@@ -847,6 +956,18 @@ data:
             "name": "DS_PROMETHEUS",
             "options": [],
             "query": "prometheus",
+            "refresh": 1,
+            "regex": "",
+            "skipUrlSync": false,
+            "type": "datasource"
+          },
+          {
+            "hide": 2,
+            "includeAll": false,
+            "multi": false,
+            "name": "DS_LOKI",
+            "options": [],
+            "query": "loki",
             "refresh": 1,
             "regex": "",
             "skipUrlSync": false,

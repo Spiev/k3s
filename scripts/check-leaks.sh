@@ -152,6 +152,7 @@ allowed_service_host() {
         *.example.com|*.example.org|*.example.net) return 0 ;;
         *.fritz.box) return 0 ;;
         *.svc.cluster.local|*.cluster.local|*.svc) return 0 ;;
+        *.github.io) return 0 ;;  # public Helm chart indexes
         *.example) return 0 ;;  # filename suffix, e.g. .ha.env.example
     esac
     return 1

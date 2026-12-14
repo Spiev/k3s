@@ -1,0 +1,73 @@
+# Architecture Decision: Loki for Traefik access logs
+
+**Date:** 2026-12-14
+**Status:** Decided — implementation in `infrastructure/monitoring/`
+
+---
+
+## Context
+
+kube-prometheus-stack (see [cluster-monitoring](cluster-monitoring.md)) gives
+historical **metrics** (including Traefik request rates and 5xx). Traefik JSON
+access logs exist only in the pod buffer (hours). That is not enough to answer
+"which client, which path" after a scanner burst, and it is not CrowdSec.
+
+**Hardware:** 2× Raspberry Pi 5, 8 GB. Server-Node (`k3s`) already runs
+Prometheus/Grafana (~1.75 GB budget). Agent-Node (`k3s-a1`) carries apps +
+Traefik. Loki must not land on a1.
+
+---
+
+## Decision
+
+Add **Loki (monolithic / single binary) + Grafana Alloy** as a Traefik-only
+log layer, Flux-managed next to kube-prometheus-stack.
+
+### Sub-decisions
+
+1. **Placement:** Loki and Alloy on the Server-Node (`nodeSelector`
+   `kubernetes.io/hostname: k3s`). Alloy is a **Deployment**, not a DaemonSet —
+   it tails Traefik via the Kubernetes API (`loki.source.kubernetes`), so it
+   does not need to run on a1.
+2. **Scope v1:** only `kube-system` Traefik container stdout (JSON access log).
+   No other namespaces, no kube-events.
+3. **Retention:** 7 days (`168h`), filesystem PVC **8 Gi** `local-path`.
+   Revisit after measuring chunk size. **Not** in Restic (same as Prometheus:
+   reproducible from Git; log history is disposable).
+4. **Labels (cardinality):** `job=traefik`, `status`, `method`. Client IP, Host
+   and Path stay **fields** in the JSON line. Edge vs cluster is a LogQL filter
+   on `ClientHost` against the Flannel/Service CIDR (`10.42.` / `10.43.` /
+   `fd42:` / `fd43:` — already public k3s defaults). No live LAN/WAN addresses
+   in public manifests.
+5. **Grafana:** Loki datasource via sidecar ConfigMap (`grafana_datasource=1`).
+   New dashboard **Ingress logs** (`uid: ingress-logs`). Cluster Health gets
+   **one** Stat tile (P0/P1 count over 15m) with a link to that dashboard —
+   no log table on the glance view.
+6. **Criticality:** P0 = 5xx; P1 = 401/403/429; P2 = 404 (collapsed / variable).
+   Default tile and dashboard view = P0+P1.
+7. **Not CrowdSec:** Loki is look-back. Bans stay a separate ADR
+   ([ingress-security](ingress-security.md)).
+8. **Secrets:** none. In-cluster Loki without auth; Grafana remains LAN-only.
+9. **Caches/canary/gateway/minio:** off. Query Grafana → `loki:3100` directly.
+   Memcached sidecars would blow the RAM budget.
+
+---
+
+## Alternatives
+
+- **Keep kubectl logs only** — rejected, no history.
+- **Promtail DaemonSet** — rejected, extra footprint on a1; Alloy Deployment
+  on k3s is enough for one Traefik pod.
+- **k8s-monitoring umbrella chart** — rejected, too many collectors for v1.
+- **Ship all pod logs** — rejected on 8 GB / 75% disk.
+
+---
+
+## Consequences
+
+- Flux Kustomization `monitoring` already watches `./infrastructure/monitoring/`.
+- Server-Node working set grows by roughly 400–650 Mi (limits: Loki 512 Mi,
+  Alloy 128 Mi). Disk +8 Gi.
+- Cluster Health stays a traffic light. Deep-dive is `/d/ingress-logs`.
+- Follow-up (not v1): longer retention, cert-manager/Pi-hole logs, Alertmanager
+  rules on P0, CrowdSec.
