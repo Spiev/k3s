@@ -409,46 +409,88 @@ data:
         },
         {
           "id": 9,
-          "type": "timeseries",
-          "title": "Top downloaders",
+          "type": "table",
+          "title": "Who transferred how much (to client)",
+          "description": "Sum of Traefik DownstreamContentSize per client IP and host in the selected range. One person on IPv6 privacy / Cloudflare = many rows. 10.42/fd42 are dropped at scrape (in-cluster).",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
           },
           "gridPos": {
-            "h": 8,
+            "h": 12,
             "w": 24,
             "x": 0,
             "y": 31
           },
           "fieldConfig": {
             "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
               "custom": {
-                "drawStyle": "line",
-                "fillOpacity": 15,
-                "lineWidth": 1,
-                "showPoints": "never",
-                "spanNulls": false
+                "align": "auto",
+                "filterable": true
               },
-              "unit": "decbytes"
+              "unit": "decbytes",
+              "decimals": 1
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ClientHost"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 280
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RequestHost"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 220
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Bytes to client"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "decbytes"
+                  }
+                ]
+              }
+            ]
           },
           "options": {
-            "legend": {
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true,
-              "calcs": [
-                "sum"
-              ]
-            },
-            "tooltip": {
-              "mode": "multi"
-            }
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": [
+              {
+                "displayName": "Bytes to client",
+                "desc": true
+              }
+            ]
           },
           "targets": [
             {
@@ -457,10 +499,33 @@ data:
                 "uid": "${DS_LOKI}"
               },
               "editorMode": "code",
-              "expr": "topk(10, sum by (ClientHost, RequestHost) (sum_over_time({job=\"traefik\"} | json | unwrap DownstreamContentSize [$__auto])))",
-              "legendFormat": "{{ClientHost}} {{RequestHost}}",
+              "queryType": "instant",
               "refId": "A",
-              "queryType": "range"
+              "expr": "topk(30, sum by (ClientHost, RequestHost) (sum_over_time({job=\"traefik\"} | json | unwrap DownstreamContentSize [$__range])))",
+              "legendFormat": "",
+              "instant": true
+            }
+          ],
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "ClientHost": 0,
+                  "RequestHost": 1,
+                  "Value": 2
+                },
+                "renameByName": {
+                  "Value": "Bytes to client"
+                }
+              }
             }
           ]
         },
@@ -476,7 +541,7 @@ data:
             "h": 10,
             "w": 24,
             "x": 0,
-            "y": 39
+            "y": 43
           },
           "options": {
             "dedupStrategy": "none",
