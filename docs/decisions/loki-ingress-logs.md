@@ -75,3 +75,13 @@ log layer, Flux-managed next to kube-prometheus-stack.
 - Cluster Health stays a traffic light. Deep-dive is `/d/ingress-logs`.
 - Follow-up (not v1): longer retention, cert-manager/Pi-hole logs, Alertmanager
   rules on P0, CrowdSec.
+
+---
+
+## Update 2026-12-14 — edge filter in LogQL
+
+Alloy `stage.drop` with a `^`-anchored regex did not drop `fd42:` / `10.42.` as
+intended. Dashboards (Cluster Health P0/P1, Ingress logs, Ingress traffic Who)
+now exclude those prefixes in LogQL with the unanchored form
+`(10[.]42[.]|10[.]43[.]|fd42:|fd43:)`. Alloy drop uses the same pattern. Old
+chunks in Loki still contain cluster ClientHosts until retention expires.

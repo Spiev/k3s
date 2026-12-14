@@ -848,7 +848,7 @@ data:
             "type": "loki",
             "uid": "loki"
           },
-          "description": "P0+P1 over 15m (edge): 5xx except 501, plus 401/403/429. Cluster CIDR dropped at scrape. Click through to Ingress logs. P0/P1/P2: docs/decisions/loki-ingress-logs.md",
+          "description": "P0+P1 over 15m (edge): 5xx except 501, plus 401/403/429. Cluster CIDR excluded in LogQL. Click through to Ingress logs. P0/P1/P2: docs/operations/monitoring.md",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -924,7 +924,7 @@ data:
                 "uid": "loki"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=~\"500|502|503|504|401|403|429\"}[15m])) or sum(count_over_time({job=\"traefik\"}[15m]) * 0)",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"500|502|503|504|401|403|429\"} | json | ClientHost !~ \"(10[.]42[.]|10[.]43[.]|fd42:|fd43:)\" [15m])) or sum(count_over_time({job=\"traefik\"}[15m]) * 0)",
               "queryType": "instant",
               "legendFormat": "p0p1",
               "refId": "A"

@@ -160,13 +160,13 @@ JSON access logs from Traefik, 7-day retention, Server-Node only. Manifests: `lo
 
 **Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). Volume and who-downloaded-what: **Ingress traffic** (`/d/ingress-traffic`) — requests/bytes per `exported_service`, top `ClientHost` from Loki. P2 (404) is a collapsed row on Ingress logs, not on the glance view.
 
-**Prio (what the tile counts, last 15 minutes, after dropping Flannel/Service CIDR):**
+**Prio (what the tile counts, last 15 minutes, after excluding Flannel/Service CIDR in LogQL):**
 
 - **P0** — 5xx except `501` (Grafana quotas API is noise). Something is broken.
 - **P1** — 401 / 403 / 429. Auth or rate-limit; maybe brute-force.
 - **P2** — 404. Scanner noise. Counted on Ingress logs, not on Cluster Health.
 
-Glance yellow from 5 events/15m, red from 20. Cluster-internal sources (`10.42.` / `10.43.` / `fd42:` / `fd43:`) are dropped at scrape — not WAN attacks; they are not the glance tile.
+Glance yellow from 5 events/15m, red from 20. Cluster-internal sources (`10.42.` / `10.43.` / `fd42:` / `fd43:`) are excluded in LogQL (and dropped at Alloy scrape when the regex matches). Not WAN attacks; they are not the glance tile.
 
 k3s does not expose kube-scheduler / controller-manager / kube-proxy / etcd as separate scrape targets. Those mixin groups and `CPUThrottlingHigh` are disabled in `kube-prometheus-stack.yaml` so Cluster Health is not stuck on false `Kube*Down`. `Watchdog` stays.
 

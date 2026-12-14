@@ -570,7 +570,7 @@ data:
               "editorMode": "code",
               "queryType": "range",
               "refId": "A",
-              "expr": "{job=\"traefik\"} | json | DownstreamContentSize > 10485760"
+              "expr": "{job=\"traefik\"} | json | ClientHost !~ \"(10[.]42[.]|10[.]43[.]|fd42:|fd43:)\" | DownstreamContentSize > 10485760"
             }
           ]
         }
