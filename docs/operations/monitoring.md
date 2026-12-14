@@ -156,7 +156,7 @@ Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-d
 
 ## 3. Loki (Traefik access logs)
 
-JSON access logs from Traefik, 7-day retention, Server-Node only. Glance tile **Ingress P0/P1** on Cluster Health; deep-dive dashboard **Ingress logs** (`/d/ingress-logs`). See [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md). Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`.
+JSON access logs from Traefik, 7-day retention, Server-Node only. Glance tile **Ingress P0/P1** on Cluster Health (click-through); dashboard **Ingress logs** (`/d/ingress-logs`). Prio P0/P1/P2 is documented in [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md), not on the glance view. Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`.
 
 ---
 

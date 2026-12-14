@@ -848,7 +848,7 @@ data:
             "type": "loki",
             "uid": "loki"
           },
-          "description": "P0+P1 over 15m: 5xx except 501, plus 401/403/429. Cluster CIDR dropped at scrape. Grafana 501 quotas noise excluded. Click for Ingress logs.",
+          "description": "P0+P1 over 15m (edge): 5xx except 501, plus 401/403/429. Cluster CIDR dropped at scrape. Click through to Ingress logs. P0/P1/P2: docs/decisions/loki-ingress-logs.md",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -897,7 +897,7 @@ data:
           },
           "gridPos": {
             "h": 5,
-            "w": 12,
+            "w": 24,
             "x": 0,
             "y": 19
           },
@@ -940,22 +940,6 @@ data:
               "oneClick": true
             }
           ]
-        },
-        {
-          "id": 15,
-          "type": "text",
-          "title": "Deep dive",
-          "gridPos": {
-            "h": 5,
-            "w": 12,
-            "x": 12,
-            "y": 19
-          },
-          "options": {
-            "mode": "markdown",
-            "content": "**[Ingress logs →](/d/ingress-logs/ingress-logs)**\n\nP0 = 5xx, P1 = 401/403/429. 404-Scanner sind dort unter P2."
-          },
-          "transparent": false
         }
       ],
       "refresh": "30s",

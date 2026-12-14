@@ -35,16 +35,20 @@ log layer, Flux-managed next to kube-prometheus-stack.
    Revisit after measuring chunk size. **Not** in Restic (same as Prometheus:
    reproducible from Git; log history is disposable).
 4. **Labels (cardinality):** `job=traefik`, `status`, `method`. Client IP, Host
-   and Path stay **fields** in the JSON line. Edge vs cluster is a LogQL filter
-   on `ClientHost` against the Flannel/Service CIDR (`10.42.` / `10.43.` /
-   `fd42:` / `fd43:` — already public k3s defaults). No live LAN/WAN addresses
-   in public manifests.
+   and Path stay **fields** in the JSON line. Alloy **drops** Flannel/Service
+   CIDR at scrape (`10.42.` / `10.43.` / `fd42:` / `fd43:` — public k3s
+   defaults). No live LAN/WAN addresses in public manifests. Cluster-internal
+   hits are not WAN attacks; they stay out of the glance tile.
 5. **Grafana:** Loki datasource via sidecar ConfigMap (`grafana_datasource=1`).
-   New dashboard **Ingress logs** (`uid: ingress-logs`). Cluster Health gets
-   **one** Stat tile (P0/P1 count over 15m) with a link to that dashboard —
-   no log table on the glance view.
-6. **Criticality:** P0 = 5xx; P1 = 401/403/429; P2 = 404 (collapsed / variable).
-   Default tile and dashboard view = P0+P1.
+   Deep-dive dashboard **Ingress logs** (`uid: ingress-logs`). Cluster Health
+   has **one** Stat tile (P0/P1, 15m, click-through). No extra text panel —
+   P0/P1/P2 live in this ADR, not on the glance view.
+6. **Criticality (Prio):**
+   - **P0:** 5xx except `501` (Grafana quotas API is noise). Something broken.
+   - **P1:** 401 / 403 / 429 — auth or rate-limit, maybe brute-force.
+   - **P2:** 404 — scanner noise, collapsed on the Ingress logs dashboard.
+   Glance tile and default Ingress view = P0+P1. Yellow from 5 events/15m,
+   red from 20.
 7. **Not CrowdSec:** Loki is look-back. Bans stay a separate ADR
    ([ingress-security](ingress-security.md)).
 8. **Secrets:** none. In-cluster Loki without auth; Grafana remains LAN-only.
