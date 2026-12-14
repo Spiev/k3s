@@ -18,7 +18,14 @@ data:
       "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
       "id": null,
-      "links": [],
+      "links": [
+        {
+          "title": "Ingress traffic",
+          "type": "link",
+          "url": "/d/ingress-traffic/ingress-traffic",
+          "targetBlank": false
+        }
+      ],
       "liveNow": false,
       "panels": [
         {

@@ -158,7 +158,7 @@ Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-d
 
 JSON access logs from Traefik, 7-day retention, Server-Node only. Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`. Design: [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md).
 
-**Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). P2 (404) is a collapsed row on that dashboard, not on the glance view.
+**Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). Volume and who-downloaded-what: **Ingress traffic** (`/d/ingress-traffic`) — requests/bytes per `exported_service`, top `ClientHost` from Loki. P2 (404) is a collapsed row on Ingress logs, not on the glance view.
 
 **Prio (what the tile counts, last 15 minutes, after dropping Flannel/Service CIDR):**
 
