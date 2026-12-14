@@ -888,7 +888,8 @@ data:
                 {
                   "title": "Ingress logs",
                   "url": "/d/ingress-logs/ingress-logs",
-                  "targetBlank": true
+                  "targetBlank": false,
+                  "oneClick": true
                 }
               ]
             },
@@ -923,7 +924,7 @@ data:
                 "uid": "loki"
               },
               "editorMode": "code",
-              "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\.42\\.|10\\.43\\.|fd42:|fd43:)\" [15m]))",
+              "expr": "sum(count_over_time({job=\"traefik\", status=~\"5..|401|403|429\"} | json | ClientHost !~ \"^(10\\\\.42\\\\.|10\\\\.43\\\\.|fd42:|fd43:)\" [15m])) or sum(count_over_time({job=\"traefik\"}[15m]) * 0)",
               "queryType": "instant",
               "legendFormat": "p0p1",
               "refId": "A"
@@ -935,9 +936,26 @@ data:
             {
               "title": "Ingress logs",
               "url": "/d/ingress-logs/ingress-logs",
-              "targetBlank": true
+              "targetBlank": false,
+              "oneClick": true
             }
           ]
+        },
+        {
+          "id": 15,
+          "type": "text",
+          "title": "Deep dive",
+          "gridPos": {
+            "h": 5,
+            "w": 12,
+            "x": 12,
+            "y": 19
+          },
+          "options": {
+            "mode": "markdown",
+            "content": "**[Ingress logs →](/d/ingress-logs/ingress-logs)**\n\nP0 = 5xx, P1 = 401/403/429. 404-Scanner sind dort unter P2."
+          },
+          "transparent": false
         }
       ],
       "refresh": "30s",
