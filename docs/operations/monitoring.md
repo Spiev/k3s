@@ -156,7 +156,17 @@ Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-d
 
 ## 3. Loki (Traefik access logs)
 
-JSON access logs from Traefik, 7-day retention, Server-Node only. Glance tile **Ingress P0/P1** on Cluster Health (click-through); dashboard **Ingress logs** (`/d/ingress-logs`). Prio P0/P1/P2 is documented in [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md), not on the glance view. Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`.
+JSON access logs from Traefik, 7-day retention, Server-Node only. Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`. Design: [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md).
+
+**Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). P2 (404) is a collapsed row on that dashboard, not on the glance view.
+
+**Prio (what the tile counts, last 15 minutes, after dropping Flannel/Service CIDR):**
+
+- **P0** — 5xx except `501` (Grafana quotas API is noise). Something is broken.
+- **P1** — 401 / 403 / 429. Auth or rate-limit; maybe brute-force.
+- **P2** — 404. Scanner noise. Counted on Ingress logs, not on Cluster Health.
+
+Glance yellow from 5 events/15m, red from 20. Cluster-internal sources (`10.42.` / `10.43.` / `fd42:` / `fd43:`) are dropped at scrape — not WAN attacks; they are not the glance tile.
 
 ---
 
