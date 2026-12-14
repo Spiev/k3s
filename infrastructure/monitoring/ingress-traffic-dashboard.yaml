@@ -107,7 +107,7 @@ data:
         {
           "id": 3,
           "type": "stat",
-          "title": "Download",
+          "title": "To client",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -168,7 +168,7 @@ data:
         {
           "id": 4,
           "type": "stat",
-          "title": "Upload",
+          "title": "From client",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -285,7 +285,7 @@ data:
         {
           "id": 6,
           "type": "timeseries",
-          "title": "Download bytes / s (responses)",
+          "title": "To client (bytes / s)",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -341,7 +341,7 @@ data:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "Upload bytes / s (requests)",
+          "title": "From client (bytes / s)",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
@@ -410,7 +410,7 @@ data:
         {
           "id": 9,
           "type": "timeseries",
-          "title": "Top downloaders (response bytes)",
+          "title": "Top clients by bytes to client",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
@@ -467,7 +467,7 @@ data:
         {
           "id": 10,
           "type": "logs",
-          "title": "Large responses (>10 MiB)",
+          "title": "Large replies to client (>10 MiB)",
           "datasource": {
             "type": "loki",
             "uid": "${DS_LOKI}"
@@ -575,6 +575,6 @@ data:
       "timezone": "browser",
       "title": "Ingress traffic",
       "uid": "ingress-traffic",
-      "description": "Per-backend request and byte rates (Prometheus exported_service) plus who downloaded how much (Loki ClientHost). Spot e.g. a multi-GB Paperless download.",
+      "description": "Per-backend request and byte rates (Prometheus exported_service) plus who downloaded how much (Loki ClientHost). To client = Traefik responses (user download). From client = request bodies (user upload).",
       "weekStart": ""
     }
