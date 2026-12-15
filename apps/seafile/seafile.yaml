@@ -215,11 +215,18 @@ spec:
               # its current (possibly broken, from earlier versions of this patch) value.
               sed -i "s|^OFFICE_WEB_APP_BASE_URL = .*|OFFICE_WEB_APP_BASE_URL = 'https://$${SEAFILE_HOSTNAME}/hosting/discovery'|" \
               /shared/seafile/conf/seahub_settings.py 2>/dev/null || true
+              # 30 min WOPI token: Collabora autosave keeps working until Redis
+              # drops the token, then Lock 409 and the editor goes read-only
+              # (cmd=save kind=savefailed). Seahub has no refresh-token.
+              # 10 h matches the WOPI-host recommendation; leak window is one
+              # file, not the Seafile account.
+              sed -i 's|^WOPI_ACCESS_TOKEN_EXPIRATION = .*|WOPI_ACCESS_TOKEN_EXPIRATION = 10 * 60 * 60|' \
+              /shared/seafile/conf/seahub_settings.py 2>/dev/null || true
               grep -q 'OFFICE_SERVER_TYPE' /shared/seafile/conf/seahub_settings.py 2>/dev/null || cat >> /shared/seafile/conf/seahub_settings.py <<PYEOF
               OFFICE_SERVER_TYPE = 'CollaboraOffice'
               ENABLE_OFFICE_WEB_APP = True
               OFFICE_WEB_APP_BASE_URL = 'https://$${SEAFILE_HOSTNAME}/hosting/discovery'
-              WOPI_ACCESS_TOKEN_EXPIRATION = 30 * 60
+              WOPI_ACCESS_TOKEN_EXPIRATION = 10 * 60 * 60
               OFFICE_WEB_APP_FILE_EXTENSION = ('odp', 'ods', 'odt', 'xls', 'xlsb', 'xlsm', 'xlsx', 'ppsx', 'ppt', 'pptm', 'pptx', 'doc', 'docm', 'docx')
               OFFICE_PREVIEW_MAX_SIZE = 30 * 1024 * 1024
               ENABLE_OFFICE_WEB_APP_EDIT = True
