@@ -303,10 +303,10 @@ spec:
     spec:
       initContainers:
         - name: wait-for-db
-          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+          image: alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
           command: ['sh', '-c', 'until nc -z paperless-db 5432; do echo "waiting for postgres..."; sleep 2; done']
         - name: wait-for-redis
-          image: alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+          image: alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
           command: ['sh', '-c', 'until nc -z paperless-redis 6379; do echo "waiting for redis..."; sleep 2; done']
       containers:
         - name: paperless
