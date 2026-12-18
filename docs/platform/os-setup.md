@@ -2,7 +2,10 @@
 
 Hardware: Raspberry Pi 5 (8 GB RAM), M.2 HAT+, NVMe SSD (Server-Node 4 TB, Agent-Node 2 TB).
 
-**OS: Raspberry Pi OS Lite (64-bit, Trixie)**
+**OS: Raspberry Pi OS Lite (64-bit, Trixie)** — this is the **target** for every node (Imager / new flash).
+
+**Live (as of 2026-12-18):** the Server-Node is Trixie; the Agent-Node is still Bookworm (Debian 12). Bookworm regular security support ended July 2026; **Debian LTS runs until 30 June 2028** (arm64 included). Do not in-place `dist-upgrade` the Agent while it carries Traefik and the app workload — plan a later reflash. k3s patch-level updates do not require matching Debian first.
+
 Ships all hardware tools natively: `raspi-config`, `vcgencmd`, `rpi-eeprom-update` — ideal for headless operation and future hardware adjustments.
 
 ---
