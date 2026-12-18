@@ -1,6 +1,6 @@
 # k3s: Install & Update (Dual-Stack: IPv4 + IPv6)
 
-Prerequisite: [OS Setup](./os-setup.md) completed. Pi is running Raspberry Pi OS Trixie (64-bit) from NVMe, cgroups active, no swap.
+Prerequisite: [OS Setup](./os-setup.md) completed. **Target** OS is Raspberry Pi OS Trixie (64-bit) from NVMe, cgroups active, no swap. **Live:** Server-Node is Trixie; Agent-Node is still Bookworm (Debian 12 LTS until 2028-06-30) — see os-setup. k3s runs on both; do not block a k3s patch on matching Debian.
 
 ---
 
