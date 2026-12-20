@@ -152,7 +152,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: matter-hub
-          image: ghcr.io/riddix/home-assistant-matter-hub:2.1.1@sha256:eb094708432a0b1c0acb81954bca0214bbfb762ea0329f5d682c2c1edc910ab7
+          image: ghcr.io/riddix/home-assistant-matter-hub:2.1.2@sha256:ae694110c3687dbd937342cdc9a929c687d7d05fad668ab550c6637aad2388b9
           envFrom:
             - secretRef: { name: matter-hub-env }
           volumeMounts:
