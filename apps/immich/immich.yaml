@@ -46,6 +46,18 @@ spec:
   storageClassName: local-path
   resources: { requests: { storage: 5Gi } }
 ---
+# v4: server /cache (geocoding etc.). Ephemeral, not the ML model PVC.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-server-cache
+  namespace: immich
+  labels: { app: immich-server }
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources: { requests: { storage: 2Gi } }
+---
 # ---------- Postgres (vectorchord — EXACT image) ----------
 apiVersion: apps/v1
 kind: Deployment
@@ -204,9 +216,12 @@ spec:
           ports: [ { containerPort: 2283 } ]
           volumeMounts:
             - { name: library, mountPath: /data }
+            - { name: server-cache, mountPath: /cache }
       volumes:
         - name: library
           persistentVolumeClaim: { claimName: immich-library }
+        - name: server-cache
+          persistentVolumeClaim: { claimName: immich-server-cache }
 ---
 apiVersion: v1
 kind: Service
