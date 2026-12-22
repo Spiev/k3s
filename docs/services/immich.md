@@ -126,9 +126,10 @@ restic -r /backup/restic-repo restore latest \
 > The Postgres image is Immich-specific (includes VectorChord/pgvectors) — do not use a standard PostgreSQL image.
 
 **Volumes:**
-- `immich-library` PVC → `/usr/src/app/upload` in immich-server
+- `immich-library` PVC → `/data` in immich-server
+- `immich-server-cache` PVC → `/cache` in immich-server (v4 geocoding cache; not the ML PVC)
 - `immich-postgres` PVC → `/var/lib/postgresql/data`
-- `model-cache` PVC → `/cache` in the machine-learning container
+- `immich-model-cache` PVC → `/cache` in the machine-learning container
 
 **Secrets (SOPS):**
 - `DB_PASSWORD`
