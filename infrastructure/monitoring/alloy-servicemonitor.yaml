@@ -1,0 +1,18 @@
+# Scrape Alloy :12345 so loki.process stage.metrics land in Prometheus.
+# prometheusSpec.serviceMonitorSelectorNilUsesHelmValues is already false.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: alloy
+  namespace: monitoring
+  labels:
+    app: alloy
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alloy
+      app.kubernetes.io/instance: alloy
+  endpoints:
+    - port: http-metrics
+      interval: 30s
+      path: /metrics

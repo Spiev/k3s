@@ -118,7 +118,45 @@ spec:
               }
             }
 
-            forward_to = [loki.write.default.receiver]
+            forward_to = [
+              loki.write.default.receiver,
+              loki.process.wan_download.receiver,
+            ]
+          }
+
+          // WAN download counter for Alertmanager (public clients only).
+          // RFC1918/ULA/loopback — no homelab-specific addresses.
+          // Labels stripped so the series stays one counter.
+          loki.process "wan_download" {
+            stage.json {
+              expressions = {
+                client = "ClientHost",
+                size   = "DownstreamContentSize",
+              }
+            }
+
+            stage.drop {
+              source              = "client"
+              expression          = "(^10[.]|^192[.]168[.]|^172[.](1[6-9]|2[0-9]|3[0-1])[.]|^fd|^fc|^fe80:|^127[.]|^::1$)"
+              drop_counter_reason = "private_or_ula"
+            }
+
+            stage.label_keep {
+              values = ["job"]
+            }
+
+            stage.metrics {
+              metric.counter {
+                name              = "traefik_wan_download_bytes_total"
+                description       = "Traefik response bytes to public clients"
+                prefix            = "loki_process_custom_"
+                source            = "size"
+                action            = "add"
+                max_idle_duration = "24h"
+              }
+            }
+
+            forward_to = []
           }
 
           loki.write "default" {
