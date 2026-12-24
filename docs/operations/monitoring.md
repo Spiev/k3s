@@ -195,6 +195,7 @@ File must be named `*.sops.yaml` **before** encrypt (repo `.sops.yaml` `path_reg
 - Test: dummy `PrometheusRule` with `severity: warning`, or Alertmanager UI (port-forward 9093).
 - Hermes stays the interactive bot; this bot is firehose-only.
 - Rotate: `sops infrastructure/monitoring/alertmanager-telegram.sops.yaml` (YubiKey).
+- **WAN download:** Alloy counter `loki_process_custom_traefik_wan_download_bytes_total` (public ClientHost only; RFC1918/ULA/cluster dropped). Alert `TraefikWanDownloadHigh` fires at **> 2 GiB / 1 h**, `severity: warning` → Telegram. LAN Immich backups do not count. Tune in `kube-prometheus-stack.yaml` `additionalPrometheusRulesMap`. Grafana Ingress traffic is the dive, not a second page.
 
 ---
 

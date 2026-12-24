@@ -77,6 +77,23 @@ spec:
       disabled:
         # Pi + tight container limits; info-level, not actionable here.
         CPUThrottlingHigh: true
+    # WAN download (Traefik → public clients). Metric from Alloy stage.metrics.
+    additionalPrometheusRulesMap:
+      ingress-wan:
+        groups:
+          - name: ingress-wan
+            rules:
+              - alert: TraefikWanDownloadHigh
+                expr: sum(increase(loki_process_custom_traefik_wan_download_bytes_total[1h])) > 2 * 1024 * 1024 * 1024
+                for: 2m
+                labels:
+                  severity: warning
+                annotations:
+                  summary: WAN download via Traefik exceeded 2 GiB in 1 hour
+                  description: >-
+                    Public clients pulled {{ $value | humanize1024 }}B of responses
+                    through Traefik in the last hour (RFC1918/ULA/cluster excluded).
+                    Grafana: Ingress traffic + Loki Who. LAN Immich backups do not count.
     # --- Placement: pin everything except node-exporter to the Server-Node ---
     # (same pattern as Traefik in infrastructure/traefik/traefik-config.yaml).
     # node-exporter is a DaemonSet and deliberately NOT pinned — it must run on
