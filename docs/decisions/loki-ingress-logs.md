@@ -47,6 +47,9 @@ log layer, Flux-managed next to kube-prometheus-stack.
    - **P0:** 5xx except `501` (Grafana quotas API is noise). Something broken.
    - **P1:** 401 / 403 / 429 — auth or rate-limit, maybe brute-force.
    - **P2:** 404 — scanner noise, collapsed on the Ingress logs dashboard.
+   Ingress logs also has a table **By host and status** (`RequestHost` ×
+   `401|403|404|429|5xx` including `501`, dashboard range, same CIDR
+   filter). Glance stays P0+P1 only; `501` is not P0. No alert on the table.
    Glance tile and default Ingress view = P0+P1. Yellow from 5 events/15m,
    red from 20.
 7. **Not CrowdSec:** Loki is look-back. Bans stay a separate ADR
