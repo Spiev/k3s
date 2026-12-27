@@ -158,7 +158,7 @@ Glance dashboard **Cluster Health** (`infrastructure/monitoring/cluster-health-d
 
 JSON access logs from Traefik, 7-day retention, Server-Node only. Manifests: `loki.yaml`, `alloy.yaml`, `grafana-datasource-loki.yaml`, `ingress-logs-dashboard.yaml`. Design: [Decision: Loki ingress logs](../decisions/loki-ingress-logs.md).
 
-**Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). Volume and who-downloaded-what: **Ingress traffic** (`/d/ingress-traffic`) — requests/bytes per `exported_service`, top `ClientHost` from Loki. P2 (404) is a collapsed row on Ingress logs, not on the glance view.
+**Where:** Cluster Health tile **Ingress P0/P1** (click) → dashboard **Ingress logs** (`/d/ingress-logs`). Volume and who-downloaded-what: **Ingress traffic** (`/d/ingress-traffic`) — requests/bytes per `exported_service`, top `ClientHost` from Loki. P2 (404) is a collapsed row on Ingress logs, not on the glance view. Table **By host and status** on Ingress logs: counts per `RequestHost` for 401/403/404/429/5xx (incl. 501) over the dashboard range. `501` stays off Cluster Health (Grafana quotas API). No alert on that table.
 
 **Prio (what the tile counts, last 15 minutes, after excluding Flannel/Service CIDR in LogQL):**
 
