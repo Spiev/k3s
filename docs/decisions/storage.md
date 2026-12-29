@@ -12,6 +12,11 @@
 > Longhorn's replication/migration still adds no value. Only the *which node gets
 > the big volume* mapping flipped. See [architecture.md](../architecture.md) and
 > [immich.md](../services/immich.md) for the current placement.
+>
+> **Update 2026-12-29 — 4 TB is a second disk, not the boot disk.** The Server-Node
+> still boots from the 256 GB NVMe. The 4 TB NVMe is in a dual-slot HAT, formatted
+> and mounted at `/mnt/k3s-bulk`. Default `local-path` remains on the OS disk.
+> Immich stayed on the Agent-Node. local-path vs Longhorn is unchanged.
 
 ---
 
