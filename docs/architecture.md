@@ -19,7 +19,7 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                            Internet
                                │
                         ┌──────▼──────┐
-                        │   Router    │  Port 80/443 forwarded to k3s-a1
+                        │   Router    │  IPv4 NAT 80/443 → k3s-a1 (public A-only)
                         └──────┬──────┘
                                │
                ┌───────────────▼──────────────────────────────────────┐
@@ -47,7 +47,7 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                                             plugged into Agent-Node
 ```
 
-There is no Docker Compose homelab anymore, and no separate nginx edge proxy — that migration is complete. Traefik on the Agent-Node is the single internet-facing entry point.
+There is no Docker Compose homelab anymore, and no separate nginx edge proxy — that migration is complete. Traefik on the Agent-Node is the single internet-facing entry point. From the internet that path is **IPv4 only** (Fritzbox NAT). Cluster dual-stack (pod/service ULA, node ULA) is for the LAN and in-cluster IPv6, not for public AAAA.
 
 ---
 
@@ -57,7 +57,8 @@ There is no Docker Compose homelab anymore, and no separate nginx edge proxy —
 Browser: https://<service>.example.com
          │
          ▼
-    Router (Fritzbox) → forwards 80/443 → Traefik (Agent-Node k3s-a1)
+    Router (Fritzbox) → IPv4 NAT 80/443 → Traefik (Agent-Node k3s-a1)
+         │  Public DNS is A-only; the cluster stays dual-stack (ULA) for LAN/Matter.
          │  TLS termination (one shared Let's Encrypt SAN cert homelab-tls for
          │  all public hostnames, issued + renewed by cert-manager, Traefik
          │  default cert; see infrastructure/cert-manager/README.md)

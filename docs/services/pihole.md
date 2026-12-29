@@ -143,8 +143,8 @@ Both queries should return a response.
 
 Under Home Network → Network → DNS:
 
-- DNS server (IPv4): `<METALLB-IPV4-VIP>`
-- DNS server (IPv6): `<METALLB-IPV6-VIP>`
+- DNS server (IPv4): both node IPv4 addresses of `pihole-dns` (ServiceLB, `externalTrafficPolicy: Cluster`) — not a MetalLB VIP until that is deployed.
+- DNS server (IPv6): **only if the router still does IPv6/RA.** Then a **device ULA on eth0**, never the extra static `::1` address from Step 1 (kubelet/LB VIP; LAN clients often time out). With router IPv6 support off, leave IPv6 DNS empty. Clients still use Pi-hole over IPv4, including for AAAA.
 
 Renew DHCP lease on a client to verify:
 ```bash
