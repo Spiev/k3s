@@ -8,11 +8,13 @@ Prerequisite: [OS Setup](./os-setup.md) completed. **Target** OS is Raspberry Pi
 
 Dual-Stack (IPv4 + IPv6 simultaneously) is an **install-time decision** — enabling it afterwards requires a full cluster reinstall. So it is configured from the start.
 
-Dual-Stack is required for:
+Dual-Stack is required for the **cluster overlay** (pod/service ULA) and for LAN IPv6 when the router assigns ULA:
 
-- **Pi-hole** — must receive IPv6 DNS queries from the LAN; without Dual-Stack a LoadBalancer service gets no IPv6 External-IP
-- **Matter Hub** (Home Assistant) — Matter requires IPv6
-- **All modern operating systems** — prefer IPv6 when available; DNS queries regularly arrive over IPv6
+- **Pi-hole** — a LoadBalancer can publish an IPv6 External-IP (ULA) so DNS works over IPv6 *if* the LAN still has IPv6. With router IPv6 off, clients use Pi-hole over IPv4; Pi-hole still answers AAAA that way.
+- **Matter Hub** (Home Assistant) — Matter needs IPv6 on the LAN (link-local/ULA), independent of WAN IPv6.
+- **Pod egress** — dual-stack hostnames inside the cluster need `flannel-ipv6-masq` (see below).
+
+Public ingress is not dual-stack: Traefik is reached from the internet via IPv4 NAT on the Agent-Node. Do not document or publish AAAA for service hostnames.
 
 ---
 
