@@ -1,6 +1,6 @@
 # Raspberry Pi 5: OS & NVMe Boot
 
-Hardware: Raspberry Pi 5 (8 GB RAM), M.2 HAT+, NVMe SSD (Server-Node 4 TB, Agent-Node 2 TB).
+Hardware: Raspberry Pi 5 (8 GB RAM), NVMe SSD. **Live Server-Node:** dual-slot HAT, 256 GB OS NVMe (boot) plus 4 TB data NVMe at `/mnt/k3s-bulk`. Agent-Node: 2 TB. Install text below still assumes a single boot NVMe.
 
 **OS: Raspberry Pi OS Lite (64-bit, Trixie)** — this is the **target** for every node (Imager / new flash).
 
@@ -332,7 +332,7 @@ uname -m
 
 # Disk
 df -h /
-# /dev/nvme0n1p2 as root, sufficient free space
+# OS NVMe as root (device name is not always nvme0), sufficient free space
 
 # RAM
 free -h

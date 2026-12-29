@@ -5,10 +5,11 @@ Immich is the most complex migration candidate due to its data volume. This guid
 > **Status: done, but not exactly as planned.** This guide's original plan
 > put Immich on the Server-Node for storage locality. In practice, Immich
 > was migrated onto the **Agent-Node (`k3s-a1`)** instead, alongside the
-> rest of the workloads — the Server-Node only runs the control plane and
-> Traefik today. The restore strategy below (Restic → fresh disk) is still
-> what was used; only the final node placement differs from what's written
-> here. Kept as-is for historical/strategy reference.
+> rest of the workloads (including Traefik). The Server-Node runs the
+> control plane. As of 2026-12-29 it still boots from 256 GB; a second 4 TB
+> NVMe is mounted at `/mnt/k3s-bulk` and is not Immich's volume. The restore
+> strategy below (Restic → fresh disk) is what was used; node placement
+> differs. Kept as-is for historical/strategy reference.
 
 ---
 

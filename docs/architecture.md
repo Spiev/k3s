@@ -6,7 +6,7 @@
 
 | Node | Hostname | Role | RAM | NVMe |
 |---|---|---|---|---|
-| Raspi 5 "new" | `k3s` | Control Plane (Server-Node) | 8 GB | 4 TB |
+| Raspi 5 "new" | `k3s` | Control Plane (Server-Node) | 8 GB | 256 GB OS + 4 TB data |
 | Raspi 5 "old" | `k3s-a1` | Agent-Node — all workloads | 8 GB | 2 TB |
 
 Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`k3s`) runs the control plane. Traefik is pinned to the Agent-Node (`k3s-a1`) via `nodeSelector` so `externalTrafficPolicy: Local` preserves the real client IP (see `infrastructure/traefik/traefik-config.yaml`) — the Fritzbox forwards :80/:443 there. Every application workload, including Immich, also runs on `k3s-a1`.
@@ -27,7 +27,7 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
                │                                                      │
                │  ┌─────────────────────┐  ┌──────────────────────┐   │
                │  │  Server-Node (k3s)  │  │  Agent-Node (k3s-a1) │   │
-               │  │  4 TB NVMe          │  │  2 TB NVMe           │   │
+               │  │  256 GB OS + 4 TB   │  │  2 TB NVMe           │   │
                │  │                     │  │                      │   │
                │  │  Control Plane      │  │  Traefik (Ingress)   │   │
                │  │  CoreDNS            │  │  [immich] (1.5 TB)   │   │
@@ -83,9 +83,11 @@ Brute-force/scanner protection (CrowdSec) is decided but not yet implemented —
 
 ## Storage
 
-`local-path-provisioner` (k3s built-in) stores data at `/var/lib/rancher/k3s/storage/<pvc-name>/` — directly on NVMe, directly backupable with Restic. PVCs automatically get `nodeAffinity` for the node they were created on.
+`local-path-provisioner` (k3s built-in) stores data at `/var/lib/rancher/k3s/storage/<pvc-name>/` — directly on the **OS** NVMe, directly backupable with Restic. PVCs automatically get `nodeAffinity` for the node they were created on.
 
-Immich (~1.5 TB) and every other service's volumes live on the Agent-Node's 2 TB NVMe. The Server-Node's larger 4 TB disk currently only holds the control plane — there is no storage-heavy workload pinned there today, despite the original plan (see Hardware section above).
+**Live (2026-12-29):** the Server-Node boots from a 256 GB NVMe. A second 4 TB NVMe is installed in a dual-slot HAT, formatted, and mounted at `/mnt/k3s-bulk` (fstab, `nofail`). Default `local-path` stays on the OS disk — do not bind-mount the 4 TB over `/var/lib/rancher/k3s/storage`. A second StorageClass for bulk (e.g. `local-path-bulk`) is not deployed yet.
+
+Immich (~1.5 TB) and the other app volumes live on the Agent-Node's 2 TB NVMe. The 4 TB on the Server-Node is empty capacity, not the control-plane root.
 
 → [Storage Decision](decisions/storage.md) · [Immich Migration](services/immich.md) · [Backup & Restore](operations/backup-restore.md)
 

@@ -2,7 +2,7 @@
 
 Kubernetes infrastructure on 2× Raspberry Pi 5 (8 GB RAM). Migration from a Docker Compose homelab is complete; both Docker and its edge nginx/fail2ban reverse proxy have been decommissioned.
 
-**Hardware:** 2× Raspberry Pi 5 (8 GB RAM) — Server-Node `k3s` (4 TB NVMe, control plane), Agent-Node `k3s-a1` (2 TB NVMe, all workloads incl. Immich)
+**Hardware:** 2× Raspberry Pi 5 (8 GB RAM) — Server-Node `k3s` (256 GB OS NVMe + 4 TB data NVMe, control plane), Agent-Node `k3s-a1` (2 TB NVMe, all workloads incl. Immich)
 
 **Stack:** k3s · local-path · Traefik · SOPS · Flux CD
 
