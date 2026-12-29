@@ -49,6 +49,8 @@ Both nodes are identical hardware (Raspberry Pi 5, 8 GB RAM). The Server-Node (`
 
 There is no Docker Compose homelab anymore, and no separate nginx edge proxy — that migration is complete. Traefik on the Agent-Node is the single internet-facing entry point. From the internet that path is **IPv4 only** (Fritzbox NAT). Cluster dual-stack (pod/service ULA, node ULA) is for the LAN and in-cluster IPv6, not for public AAAA.
 
+**Why not public IPv6:** the ISP prefix on a residential line is dynamic. The CPE has no NAT66, so inbound IPv6 is the node's global address (GUA). k3s ServiceLB / kube-proxy DNAT `:80`/`:443` only to the node's InternalIP. If that InternalIP is the GUA, every prefix change leaves Traefik advertising a dead address until someone rewrites `node-ip`. If InternalIP is the stable ULA instead, WAN packets to the live GUA never hit Traefik. There is no set-and-forget dual-stack publish with this CPE plus ServiceLB, so public DNS stays A-only and the Agent-Node InternalIP is LAN IPv4 plus ULA.
+
 ---
 
 ## Network: how a request flows through the cluster
