@@ -168,7 +168,7 @@ JSON access logs from Traefik, 7-day retention, Server-Node only. Manifests: `lo
 
 Glance yellow from 5 events/15m, red from 20. Cluster-internal sources (`10.42.` / `10.43.` / `fd42:` / `fd43:`) are excluded in LogQL (and dropped at Alloy scrape when the regex matches). Not WAN attacks; they are not the glance tile.
 
-k3s does not expose kube-scheduler / controller-manager / kube-proxy / etcd as separate scrape targets. Those mixin groups and `CPUThrottlingHigh` are disabled in `kube-prometheus-stack.yaml` so Cluster Health is not stuck on false `Kube*Down`. `Watchdog` stays.
+k3s does not expose kube-scheduler / controller-manager / kube-proxy / etcd as separate scrape targets. Those mixin groups and `CPUThrottlingHigh` are disabled in `kube-prometheus-stack.yaml` so Cluster Health is not stuck on false `Kube*Down`. `Watchdog` stays. Mixin `NodeNetworkTransmitErrs` / `ReceiveErrs` are replaced so `flannel-v6.*` (IPv6 overlay, unused for ingress) does not page; `eth0` and `flannel.1` still alert.
 
 ---
 

@@ -298,7 +298,7 @@ data:
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "warning/critical mixin alerts only. Watchdog, InfoInhibitor, CPUThrottlingHigh (info), and k3s-embedded control-plane KubeControllerManager/Scheduler/Proxy Down are excluded — those are false positives on k3s.",
+          "description": "warning/critical mixin alerts only. Watchdog, InfoInhibitor, CPUThrottlingHigh (info), k3s-embedded control-plane KubeControllerManager/Scheduler/Proxy Down, and flannel-v6 overlay TX/RX errs are excluded — those are false positives on this cluster.",
           "fieldConfig": {
             "defaults": {
               "color": {
