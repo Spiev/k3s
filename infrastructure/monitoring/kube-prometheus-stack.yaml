@@ -77,6 +77,10 @@ spec:
       disabled:
         # Pi + tight container limits; info-level, not actionable here.
         CPUThrottlingHigh: true
+        # Replaced below: mixin fires +Inf on idle IPv6 overlay (flannel-v6.*)
+        # while IPv4 eth0/flannel.1 must still alert.
+        NodeNetworkTransmitErrs: true
+        NodeNetworkReceiveErrs: true
     # WAN download (Traefik → public clients). Metric from Alloy stage.metrics.
     additionalPrometheusRulesMap:
       ingress-wan:
@@ -94,6 +98,40 @@ spec:
                     Public clients pulled {{ $value | humanize1024 }}B of responses
                     through Traefik in the last hour (RFC1918/ULA/cluster excluded).
                     Grafana: Ingress traffic + Loki Who. LAN Immich backups do not count.
+      node-network-underlay:
+        groups:
+          - name: node-network-underlay
+            rules:
+              - alert: NodeNetworkTransmitErrs
+                expr: >-
+                  rate(node_network_transmit_errs_total{job="node-exporter",device!~"flannel-v6.+"}[2m])
+                  / rate(node_network_transmit_packets_total{job="node-exporter",device!~"flannel-v6.+"}[2m])
+                  > 0.01
+                for: 1h
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Network interface is reporting many transmit errors.
+                  description: >-
+                    {{ $labels.instance }} interface {{ $labels.device }} has
+                    encountered {{ printf "%.0f" $value }} transmit errors in the last two
+                    minutes.
+                  runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodenetworktransmiterrs
+              - alert: NodeNetworkReceiveErrs
+                expr: >-
+                  rate(node_network_receive_errs_total{job="node-exporter",device!~"flannel-v6.+"}[2m])
+                  / rate(node_network_receive_packets_total{job="node-exporter",device!~"flannel-v6.+"}[2m])
+                  > 0.01
+                for: 1h
+                labels:
+                  severity: warning
+                annotations:
+                  summary: Network interface is reporting many receive errors.
+                  description: >-
+                    {{ $labels.instance }} interface {{ $labels.device }} has
+                    encountered {{ printf "%.0f" $value }} receive errors in the last two
+                    minutes.
+                  runbook_url: https://runbooks.prometheus-operator.dev/runbooks/node/nodenetworkreceiveerrs
     # --- Placement: pin everything except node-exporter to the Server-Node ---
     # (same pattern as Traefik in infrastructure/traefik/traefik-config.yaml).
     # node-exporter is a DaemonSet and deliberately NOT pinned — it must run on
