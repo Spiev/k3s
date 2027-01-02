@@ -1,0 +1,19 @@
+# StorageClass `local-path-bulk` — Server-Node data NVMe (`/mnt/k3s-bulk`).
+#
+# Default `local-path` (k3s built-in, OS disk) is unchanged. PVCs must set
+# `storageClassName: local-path-bulk` and the pod must land on node `k3s`.
+# Bound PVCs cannot switch class in place — new PVC, rsync on the host, retarget.
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: storage
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./infrastructure/storage
+  prune: true
+  wait: true

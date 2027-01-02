@@ -17,6 +17,11 @@
 > still boots from the 256 GB NVMe. The 4 TB NVMe is in a dual-slot HAT, formatted
 > and mounted at `/mnt/k3s-bulk`. Default `local-path` remains on the OS disk.
 > Immich stayed on the Agent-Node. local-path vs Longhorn is unchanged.
+>
+> **Update 2026-12-31 — StorageClass `local-path-bulk`.** A second local-path
+> provisioner (`rancher.io/local-path-bulk`) serves `/mnt/k3s-bulk` on the
+> Server-Node only. Default class is still `local-path`. Bound PVCs cannot
+> change class in place.
 
 ---
 

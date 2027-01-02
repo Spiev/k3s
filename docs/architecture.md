@@ -85,7 +85,7 @@ Brute-force/scanner protection (CrowdSec) is decided but not yet implemented —
 
 `local-path-provisioner` (k3s built-in) stores data at `/var/lib/rancher/k3s/storage/<pvc-name>/` — directly on the **OS** NVMe, directly backupable with Restic. PVCs automatically get `nodeAffinity` for the node they were created on.
 
-**Live (2026-12-29):** the Server-Node boots from a 256 GB NVMe. A second 4 TB NVMe is installed in a dual-slot HAT, formatted, and mounted at `/mnt/k3s-bulk` (fstab, `nofail`). Default `local-path` stays on the OS disk — do not bind-mount the 4 TB over `/var/lib/rancher/k3s/storage`. A second StorageClass for bulk (e.g. `local-path-bulk`) is not deployed yet.
+**Live (2026-12-29):** the Server-Node boots from a 256 GB NVMe. A second 4 TB NVMe is installed in a dual-slot HAT, formatted, and mounted at `/mnt/k3s-bulk` (fstab, `nofail`). Default `local-path` stays on the OS disk — do not bind-mount the 4 TB over `/var/lib/rancher/k3s/storage`. StorageClass `local-path-bulk` (Flux Kustomization `storage`) provisions on that data disk, Server-Node only.
 
 Immich (~1.5 TB) and the other app volumes live on the Agent-Node's 2 TB NVMe. The 4 TB on the Server-Node is empty capacity, not the control-plane root.
 
