@@ -11,6 +11,8 @@ One script ([`scripts/backup.sh`](../../scripts/backup.sh)) on **every** node. l
 
 If a workload moves, the next cron on the **new** node picks up the PVC; the old node skips it. DB dumps need `kubectl` + kubeconfig on the node that holds the DB PVC (today: Server-Node).
 
+StorageClass `local-path-bulk` (Server-Node 4 TB at `/mnt/k3s-bulk`) is not in `scripts/backup.sh` discovery yet (`STORAGE=/var/lib/rancher/k3s/storage`). Wire `/mnt/k3s-bulk` into the script **when the first bulk PVC exists**, or that volume is not backed up.
+
 **Never** `restic forget` / `prune` / `init` / delete an existing repository from the daily path. USB/T7 is out of the cron; existing T7 and S3 repos stay until you decide otherwise.
 
 **Hetzner project:** `k3s-homelab` — S3 bucket: `<your-bucket-name>`

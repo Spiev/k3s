@@ -34,5 +34,5 @@ Current status is tracked in the [README — Migration Status](README.md#migrati
 - All Kubernetes resources need `namespace` and `labels` set explicitly
 - Service Namespaces must have `type: service` label — enables `kubectl get ns -l type=service` for bulk operations (e.g. shutdown)
 - Secrets: always use SOPS (`sops --encrypt --in-place`), file suffix `*.sops.yaml`, never plain `Secret` objects in git
-- Storage: `storageClassName: local-path` in all PVCs — files at `/var/lib/rancher/k3s/storage/<pvc-name>/`
+- Storage: default `storageClassName: local-path` (OS NVMe, `/var/lib/rancher/k3s/storage/<pvc-name>/`). Bulk data on the Server-Node 4 TB: `storageClassName: local-path-bulk` (path `/mnt/k3s-bulk`, node `k3s` only).
 - **No Kustomize** — single manifest file per service (e.g. `apps/freshrss/freshrss.yaml`), Ingress in separate `*-ingress.yaml` excluded via `.gitignore`; deploy with `kubectl apply -f apps/<service>/`
